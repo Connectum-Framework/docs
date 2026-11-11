@@ -25,10 +25,11 @@ test('the landing introduces the stack, code and deployment before goals, lifecy
     assert.match(template, /<slot name="server-example"\s*\/>/);
 });
 
-test('landing copy explains the added lifecycle and optional policies without changing the approved hero', () => {
+test('landing copy names the RPC foundation, runtime and shared wiring before optional policies', () => {
     assert.match(home, />Microservices framework</);
     assert.match(home, />Proto is the single source of truth</);
-    assert.match(home, /Connectum provides a TypeScript service runtime for proto contracts, request middleware, security, observability, and operations\./);
+    assert.match(home, /TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun/);
+    assert.match(home, /Define your API in Protobuf and reuse server startup, shutdown and middleware wiring across services/);
     assert.match(home, /ConnectRPC supplies the RPC layer/);
     assert.match(home, /shared server lifecycle and optional modules/);
     assert.match(home, /handlers as ordinary functions/);
@@ -44,7 +45,7 @@ test('landing copy explains the added lifecycle and optional policies without ch
 test('landing transitions match the task promised by their labels', () => {
     const goals = [...home.matchAll(/title: '([^']+)',\s+description: '[^']+',\s+link: '([^']+)'/g)].map((match) => match.slice(1));
     assert.deepEqual(goals, [
-        ['Build a protected RPC', '/en/guide/quickstart'],
+        ['Run your first RPC', '/en/guide/quickstart'],
         ['Choose how services communicate', '/en/guide/communication'],
         ['Choose a deployment setup', '/en/guide/deploy'],
         ['Find an exact option', '/en/api/'],

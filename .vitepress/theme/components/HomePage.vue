@@ -40,8 +40,8 @@ onBeforeUnmount(() => revealObserver?.disconnect());
 const goals = [
     {
         label: 'Your first service',
-        title: 'Build a protected RPC',
-        description: 'Scaffold a project, add a Protobuf method and check calls with and without a JWT.',
+        title: 'Run your first RPC',
+        description: 'Define a greeting contract, generate its types and verify a response and a rejected invalid request.',
         link: '/en/guide/quickstart',
         action: 'Follow the quickstart',
     },
@@ -84,9 +84,9 @@ const lifecycle = [
             <div class="home-hero__copy">
                 <p class="home-eyebrow">Microservices framework</p>
                 <h1 id="home-title">Proto is the single source of truth</h1>
-                <p class="home-hero__lead">Connectum provides a TypeScript service runtime for proto contracts, request middleware, security, observability, and operations.</p>
+                <p class="home-hero__lead">Connectum is a TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun. Define your API in Protobuf and reuse server startup, shutdown and middleware wiring across services.</p>
                 <div class="home-actions">
-                    <a class="home-button home-button--primary" href="/en/guide/about">Get started</a>
+                    <a class="home-button home-button--primary" href="/en/guide/quickstart">Run your first RPC</a>
                     <a class="home-button home-button--secondary" href="/en/guide/production/architecture">Explore architecture</a>
                 </div>
                 <dl class="home-support" aria-label="Documentation support information">
