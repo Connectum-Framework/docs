@@ -1,79 +1,81 @@
 ---
 title: Guarantees and limits
-description: Prerequisites, owners, evidence and limits for Connectum 1.3 contract and runtime guarantees.
+description: Owners, prerequisites, observable failures and limits of contract typing, validation, in-process middleware and cancellation.
 docType: reference
 outline: deep
 ---
 
 # Guarantees and limits
 
-For a first working RPC, start with the [Quickstart](/en/guide/quickstart).
-This reference separates generated types, configured runtime enforcement and
-application responsibilities; it is not a setup checklist.
-
-::: info Version scope
-This matrix targets the 1.3 source contract. Source and test links are pinned to
-[framework revision f145616](https://github.com/Connectum-Framework/connectum/tree/f1456162e51a1f225f8f0d8c2fb7653eb1181aca);
-they do not establish npm release availability or certify a deployment.
-Compare installed versions with the [migration guidance](/en/migration/service-catalog).
-Regenerate existing catalogs after upgrading the plugin to obtain its updated request types.
-:::
+A protobuf contract describes messages and operations. Generated types constrain
+checked TypeScript; runtime validation requires rules and an active interceptor.
+Application code remains responsible for business decisions and side effects.
+For a first working RPC, follow the [Quickstart](/en/guide/quickstart).
 
 ## Contract and runtime matrix
 
-| What is provided | Layer and owner | Required setup | Observable result and limit | Evidence |
-|---|---|---|---|---|
-| Typed catalog calls | Compile time: Connectum catalog plugin using protobuf-es types | Generate and import the catalog augmentation; run TypeScript checking. | Unknown procedure keys and incompatible request initializers produce type errors in checked code. This does not validate arbitrary runtime input or business rules. | [Source][catalog-source]; [generation and consumer test][catalog-test]; [negative type cases][catalog-cases] |
-| Unary request validation | Runtime: upstream `@connectrpc/validate` / Protovalidate, wired by Connectum | Declare constraints, generate their descriptors and install validation in the service's effective interceptor chain. | A constraint violation rejects with `InvalidArgument` before the unary handler runs. A `.proto` file or generated TypeScript alone does not enforce it. | [Source][validation-source]; [validation and handler-exclusion test][validation-test] |
-| Startup failure cleanup | Runtime: Connectum core | Use `server.start()` and handle its rejected promise. | A synchronously throwing `ready` listener rejects startup, releases the bound port and automatic signal listeners, and leaves the server stopped. This is process cleanup, not application rollback. | [Source][startup-source]; [port and listener cleanup test][startup-test] |
-| Inherited signal and deadline for `ctx.call` | Runtime: Connectum dispatch frame and ConnectRPC transport | Configure the catalog; register a local target or configure its remote resolver. Omit overrides to inherit the inbound request context. | The downstream call receives the inbound signal and remaining timeout; a longer timeout override is clamped. A supplied signal replaces inheritance. Cancellation is cooperative, not side-effect rollback. | [Source][cascade-source]; [signal and deadline tests][cascade-test] |
-| One outer outgoing interceptor chain | Runtime: Connectum core using the ConnectRPC interceptor pipeline | Configure `outgoingInterceptors` and use `ctx.call`, `ctx.stream` or `server.client()`. A standalone catalog client takes its own chain. | The chain wraps each catalog call, including local and resolver routes, outside the resolver transport's middleware. Retry inside the chain can repeat downstream execution; this is not exactly-once RPC execution. | [Local/remote wiring][outgoing-source]; [remote wrapper][outgoing-wrapper]; [route, kind and order tests][outgoing-test] |
+Source and test links point to [framework revision e5ead83][revision].
+The typing evidence uses generated catalogs and strict TypeScript compilation;
+the other rows use executed RPC or interceptor tests.
+
+| Claim | Enforcing layer and owner | Required setup | What the caller observes | Explicit limit | Source and test evidence |
+|---|---|---|---|---|---|
+| Typed catalog calls | protobuf-es types, Connectum catalog maps, TypeScript checker | Generate and import the catalog; run strict type checking. | Invalid keys, RPC kinds and request shapes produce type errors. | No checking of arbitrary runtime input. | [Generator][catalog-source]; [compile test][catalog-test]; [negative cases][catalog-cases]. |
+| Invalid unary input stays outside the handler. | Protovalidate via ConnectRPC's validation adapter; Connectum chain | Rules, generated descriptors and validation in the effective service chain | `InvalidArgument` with violation details | Rules do not prove application facts such as stock availability. | [Chain][validation-source]; [handler exclusion][validation-test]; [RPC tests][validation-parity]. |
+| Local calls retain server middleware. | ConnectRPC router transport; Connectum chain wiring | Register the service; configure server and local client chains separately. | Ordered server wrappers and propagated client headers; configured validation still rejects. | No TCP, TLS, proxy or wire checks. | [Local][local-source]; [HTTP][http-source]; [order tests][middleware-test]; [error tests][validation-parity]. |
+| Stream abort signals the handler and releases a generator parked at `yield`. | ConnectRPC cancellation; Connectum stream cleanup | Pass an abort signal; put cooperative cleanup in `finally`. | Caller sees `Canceled`; tested server-stream and bidi handlers run `finally` once. | Pending iterator work must settle; no forced stop or rollback. | [Cleanup][cancel-source]; [local][local-source]; [HTTP][http-source]; [abort tests][cancel-test]. |
 
 ## Configuration boundaries
 
-- `createServer()` alone does not install validation or authentication.
-  `createDefaultInterceptors()` includes error handling and validation unless
-  disabled; its timeout, bulkhead, circuit breaker and retry policies are opt-in.
-  See [Interceptors](/en/guide/interceptors).
-- Authentication requires configured identity verification and authorization
-  policy. Proto annotations alone do not establish a caller's identity.
-  Add [authentication and authorization](/en/guide/auth) when the service needs them.
-- Catalog typing does not configure deployment topology. Local registration and
-  remote resolvers decide where calls go; no automatic credential forwarding is
-  implied. See [Service catalog](/en/guide/service-communication/service-catalog).
-- `server.localClient()` and `createLocalTransport()` do not inherit the server's
-  outgoing chain. Configuring the same policy in both the outer chain and a
-  resolver transport runs that policy in both places; the framework cannot
-  deduplicate it. See [Client interceptors](/en/guide/service-communication/client-interceptors).
-- Local calls still need the applicable authentication and authorization setup.
-  In-process execution does not exercise TCP, TLS or every wire-serialization
-  detail. Leaving a stream loop with `break` is not itself cancellation; see the
-  [local transport boundary][local-boundary] and [in-process guide](/en/guide/production/in-process-transport).
+Catalog typing covers the [tested nested fields, map values and oneof cases][catalog-cases].
+Regenerate catalogs after changing contracts. The TypeScript checks do not
+establish business correctness.
+
+`createServer()` defaults to an empty interceptor chain. Explicitly install
+`createDefaultInterceptors()` to get error handling and validation; timeout,
+bulkhead, circuit breaker, retry, fallback and serializer behavior are opt-in.
+See [chain composition](/en/guide/interceptors/built-in) and the
+[default-chain tests][validation-test]. Authentication also requires configured
+identity verification and authorization; it does not follow from core server
+creation or proto-first development. See [Auth](/en/guide/auth).
+
+`validation: false` disables request validation. With validation installed,
+constraint errors carry `buf.validate.Violations` details, as checked by the
+[RPC tests][validation-parity]. A service-level `interceptors` array replaces
+the server-level chain; include every required policy in that array.
+
+With ConnectRPC ≥2.3.0, leaving a server-streaming or bidi response loop with
+`break` also aborts the handler's signal and runs its cleanup. The client-side
+interceptor sees normal completion after `break`; an explicit caller abort
+surfaces `Canceled`. The [loop-exit tests][break-test] exercise both transports.
+See [in-process boundaries and cancellation](/en/guide/production/in-process-transport-details#behavioural-parity-guarantees)
+for the complete scope.
+
+For setup, use [Validation](/en/guide/validation),
+[service-scoped middleware](/en/guide/interceptors/method-filtering#approach-1-connectrpc-native-per-service-per-method)
+and [client interceptors](/en/guide/service-communication/client-interceptors).
 
 ## Not guaranteed
 
-- Type checking does not prove business correctness, runtime input validity or
-  compatibility with every deployed contract version.
-- Cancellation does not undo committed work or forcibly stop signal-unaware code.
-- Shared middleware does not make local and network calls identical in identity,
-  security, serialization, latency or failure behavior.
-- Connectum does not automatically provide distributed transactions,
-  exactly-once execution or exactly-once event delivery.
+- Business correctness, compatibility with every deployed contract version or
+  validity of unchecked runtime input.
+- Rollback of committed side effects when a call is cancelled.
+- Automatic distributed transactions or exactly-once execution. Application
+  transaction and idempotency rules still have to account for partial failure
+  and repeated work.
+- Equivalence of in-process tests to network tests for TLS, sockets and wire
+  serialization. Test the deployed boundary separately.
 
-For setup, follow [Validation](/en/guide/validation),
-[Server lifecycle](/en/guide/server/lifecycle) or
-[Service communication](/en/guide/service-communication).
-
-[catalog-source]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/protoc-gen-catalog/src/plugin.ts#L99-L128
-[catalog-test]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/protoc-gen-catalog/tests/integration/request-initializers.test.ts#L118-L146
-[catalog-cases]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/protoc-gen-catalog/tests/fixtures/request-initializers/consumer.ts.fixture#L54-L79
-[validation-source]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/interceptors/src/defaults.ts#L188-L236
-[validation-test]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/interceptors/tests/unit/defaults.test.ts#L45-L55
-[startup-source]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/src/Server.ts#L240-L255
-[startup-test]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/tests/unit/Server.listenerSafety.test.ts#L71-L89
-[cascade-source]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/src/catalogDispatcher.ts#L454-L505
-[cascade-test]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/tests/integration/ctxCall.test.ts#L213-L342
-[outgoing-source]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/src/Server.ts#L429-L456
-[outgoing-wrapper]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/src/outgoingTransport.ts#L76-L129
-[outgoing-test]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/tests/integration/outgoingInterceptors.test.ts#L232-L284
-[local-boundary]: https://github.com/Connectum-Framework/connectum/blob/f1456162e51a1f225f8f0d8c2fb7653eb1181aca/packages/core/src/localTransport.ts#L138-L169
+[revision]: https://github.com/Connectum-Framework/connectum/tree/e5ead83c2129a74745cfb989c39ad58fbb2c34fa
+[catalog-source]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/protoc-gen-catalog/src/plugin.ts#L115-L154
+[catalog-test]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/protoc-gen-catalog/tests/integration/request-initializers.test.ts#L118-L146
+[catalog-cases]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/protoc-gen-catalog/tests/fixtures/request-initializers/consumer.ts.fixture#L54-L109
+[validation-source]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/interceptors/src/defaults.ts#L208-L274
+[validation-test]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/interceptors/tests/unit/defaults.test.ts#L21-L70
+[validation-parity]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/testing/tests/parity/validation.parity.test.ts#L73-L142
+[local-source]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/core/src/localTransport.ts#L190-L234
+[http-source]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/core/src/buildRoutes.ts#L203-L210
+[middleware-test]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/testing/tests/parity/interceptors.parity.test.ts#L83-L141
+[cancel-source]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/core/src/finishStreamOnAbort.ts#L90-L175
+[cancel-test]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/core/tests/integration/localTransport-stream-cancel.test.ts#L173-L197
+[break-test]: https://github.com/Connectum-Framework/connectum/blob/e5ead83c2129a74745cfb989c39ad58fbb2c34fa/packages/core/tests/integration/localTransport-stream-cancel.test.ts#L246-L317

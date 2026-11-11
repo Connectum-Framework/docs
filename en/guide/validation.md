@@ -59,5 +59,6 @@ not install middleware on a server.
 - [Set up validation and test an invalid request](/en/guide/validation-setup).
 - [All constraint examples, error messages and business validation](/en/guide/validation-setup#proto-constraints).
 - [Understand the interceptor chain](/en/guide/interceptors).
+- [Check enforcement prerequisites and limits](/en/guide/guarantees).
 
 <GuideSections route="/en/guide/validation" />
