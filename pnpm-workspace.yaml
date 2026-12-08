@@ -20,7 +20,8 @@ packages:
 # @vitejs/plugin-vue 5.2.4 accepts `vite ^5 || ^6`, and the static build, validators
 # and mermaid pages were checked on 6.4.6 (686 pages, same output size). Vite 7+ is not
 # tried: vitepress 2.x (alpha) is the line that targets it.
-# Drop this override once vitepress 2 is stable.
+# Drop this override only after `vitepress` in package.json is upgraded to a line whose own
+# `vite` range resolves to a patched version, and `pnpm why vite` shows no Vite 5.
 overrides:
   'vite@<6.4.4': '6.4.6'
   'lodash-es@<=4.17.23': '>=4.18.0'
