@@ -12,24 +12,22 @@ packages:
 # removed ("Transforming destructuring to the configured target environment is not
 # supported").
 #
-# NOT pinned, deliberately -- `vite` (1 high, 6 moderate, 1 low; among them GHSA-fx2h-pf6j-xcff,
-# GHSA-4w7w-66w2-5vf9, GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv -- the last one is a
-# Windows `launch-editor` argument-escaping flaw, patched in vite 6.4.4 and later only):
-#   * the fixes need vite >= 6.4.4, but vitepress 1.6.4 -- the latest stable -- declares
-#     `vite ^5.4.14`. vitepress 2.x is alpha only, so this is not reachable without
-#     leaving the supported combination.
-#   * all four advisories are **dev-server** issues -- `server.fs.deny` bypass on
-#     Windows, `.map` path traversal, NTLM hash disclosure through the Windows
-#     open-in-editor UNC path handling, and "any website can send requests to the
-#     development server". This site is built statically (`vitepress build`) in CI and
-#     served by GitHub Pages; the dev server only ever runs on a contributor's machine.
-# Revisit when vitepress 2 is stable.
+# vite is pinned to 6.4.6 although vitepress 1.6.4 (the latest stable) declares
+# `vite ^5.4.14`: every advisory on vite (GHSA-fx2h-pf6j-xcff, GHSA-4w7w-66w2-5vf9,
+# GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv, GHSA-9jrq-w75r-8gcw, GHSA-rq7h-c2jc-7f22,
+# GHSA-587h-7wmj-h5pm, GHSA-r825-w8mm-5pxw) is patched only from vite 6.4.4, and vite 5
+# has no patched release. The declared range is exceeded on purpose:
+# @vitejs/plugin-vue 5.2.4 accepts `vite ^5 || ^6`, and the static build, validators
+# and mermaid pages were checked on 6.4.6 (686 pages, same output size). Vite 7+ is not
+# tried: vitepress 2.x (alpha) is the line that targets it.
+# Drop this override once vitepress 2 is stable.
 overrides:
+  'vite@<6.4.4': '6.4.6'
   'lodash-es@<=4.17.23': '>=4.18.0'
   'rollup@>=4.0.0 <4.59.0': '4.59.0'
-  'minimatch@>=10.0.0 <11.0.1': '11.0.1'
+  'minimatch@>=10.0.0 <11.0.7': '11.0.12'
   'brace-expansion@>=4.0.0 <5.0.12': '5.0.12'
-  'dompurify@<3.4.17': '3.4.17'
+  'dompurify@<3.5.0': '3.5.1'
   'js-yaml@>=3.0.0 <3.15.2': '3.15.2'
   'linkify-it@<5.0.2': '5.0.2'
   'markdown-it@>=14.0.0 <14.3.3': '14.3.3'
