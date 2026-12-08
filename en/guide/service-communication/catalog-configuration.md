@@ -296,8 +296,9 @@ type CallOptions = {
   number, `NaN`, `Infinity` and, from 1.3.1, a value above 2147483647 reject with
   `Code.InvalidArgument` before the callee runs; an already expired inbound
   deadline fails with `Code.DeadlineExceeded`. In 1.3.0 a value above 2147483647
-  was accepted, and a standalone `createCatalogClient` call with it ran with no
-  timeout at all.
+  was accepted, and a standalone `createCatalogClient` call with it did not get
+  the deadline it asked for. With connect-es before 2.3.2 the Node.js timer
+  fired almost at once, and with 2.3.2 the call ran with no timeout.
 - **`endpoint`** — an empty string counts as no endpoint and shares its cached
   transport with calls that omit the option.
 - **Trace context** is injected by the `@connectum/otel` client interceptor in `outgoingInterceptors` when tracing and its provider are configured. Server instrumentation must establish the inbound trace context to continue that trace; this is separate from copying arbitrary inbound headers.
