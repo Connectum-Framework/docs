@@ -107,7 +107,7 @@ The `AuthContext` object contains the following fields:
 | `type` | `string` | Credential type chosen by the verifier; not a closed enumeration |
 | `expiresAt` | `Date \| undefined` | Credential expiration time, when available |
 
-A subject that is empty after [control characters are removed](/en/migration/auth-identity#subjects-in-the-13x-patch) does not identify a caller.
+A subject that is empty after [control characters are removed](/en/migration/auth-identity#subjects-in-140) does not identify a caller.
 
 ## Cross-Service Propagation
 
