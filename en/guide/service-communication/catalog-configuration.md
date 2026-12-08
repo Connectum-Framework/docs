@@ -291,9 +291,9 @@ type CallOptions = {
 
 - **`signal`** — when omitted, the inbound request's `ctx.signal` is injected, so cancelling the inbound RPC cancels every in-flight `ctx.call`. A supplied signal **replaces** the cascade — it is **not** AND-linked with `ctx.signal`.
 - **`timeoutMs`** — when omitted, the remaining inbound deadline (`ctx.timeoutMs()`) is injected. A caller may **shorten** the deadline but never extend it; the effective value is `min(timeoutMs, remaining)`. An over-long override is clamped to the remaining deadline.
-- A supplied `timeoutMs` must be a finite number greater than zero and, from 1.3.1,
+- A supplied `timeoutMs` must be a finite number greater than zero and, from 1.4.0,
   at most 2147483647 (the longest delay a Node.js timer holds). `0`, a negative
-  number, `NaN`, `Infinity` and, from 1.3.1, a value above 2147483647 reject with
+  number, `NaN`, `Infinity` and, from 1.4.0, a value above 2147483647 reject with
   `Code.InvalidArgument` before the callee runs; an already expired inbound
   deadline fails with `Code.DeadlineExceeded`. In 1.3.0 a value above 2147483647
   was accepted, and a standalone `createCatalogClient` call with it did not get
@@ -470,7 +470,7 @@ Connectum splits **configuration mistakes** (programmer errors, thrown eagerly) 
 | `remoteResolver` returns `null` (no route) | `Code.Unavailable` |
 | `remoteResolver` throws | `Code.Internal` (original error preserved as `cause`) |
 | `remoteResolver` returns neither a `Transport` nor `null` | `Code.Internal`, naming the service |
-| `CallOptions.timeoutMs` is not a finite number greater than zero, or (from 1.3.1) is above 2147483647 | `Code.InvalidArgument` |
+| `CallOptions.timeoutMs` is not a finite number greater than zero, or (from 1.4.0) is above 2147483647 | `Code.InvalidArgument` |
 | The inbound deadline has already passed | `Code.DeadlineExceeded` |
 
 For upgrade actions, see [Service catalog checks](/en/migration/catalog-checks).
