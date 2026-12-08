@@ -132,7 +132,7 @@ Set `logger` on the interceptor to supply your own `warn` and `error` methods. T
 
 ## Streaming
 
-Unary and server-streaming RPCs both name the object in one request message. For server streaming, the interceptor reads the first message and forwards it to the handler if the object checks pass. If a reference is invalid or the authorizer denies access or throws, the interceptor closes the request stream before returning the error. An empty request stream gives `InvalidArgument`. Resource rules on client-streaming and bidirectional-streaming methods fail contract validation.
+Unary and server-streaming RPCs both name the object in one request message. For server streaming, the interceptor reads the first message and forwards it to the handler if the object checks pass. If a reference is invalid or the authorizer denies access or throws, the interceptor closes the request stream before returning the error. It does the same when an interceptor further down the chain fails before the handler starts reading. An empty request stream gives `InvalidArgument`. Resource rules on client-streaming and bidirectional-streaming methods fail contract validation.
 
 ## Gateway and service authorization
 
@@ -175,7 +175,7 @@ export async function postJson(fetchLike: FetchLike, url: string, body: unknown,
 
 ### OpenFGA
 
-Use the rule’s action as the OpenFGA relation. The tuple identifies the caller as `user:<subject>` by default and the object as `<type>:<id>`. Supply `authorizationModelId` to pin the model and `authorization` if the store requires a credential. Only a boolean `allowed: true` allows the call. [OpenFGA Check API](https://openfga.dev/api/service#/Relationship%20Queries/Check)
+Use the rule’s action as the OpenFGA relation. The tuple identifies the caller as `user:<subject>` by default and the object as `<type>:<id>`. Supply `authorizationModelId` to pin the model and `authorization` if the store requires a credential. Only a boolean `allowed: true` allows the call. The user and the object travel as one `type:id` string, so the adapter denies, without calling OpenFGA, an id that is `*` or contains `#` or `:`: OpenFGA would read `victim#update` as a userset and `*` as the public wildcard, and an id from the request or the token must not change what is asked. [OpenFGA Check API](https://openfga.dev/api/service#/Relationship%20Queries/Check)
 
 ```typescript
 import type { ResourceAuthorizer } from "@connectum/auth";
@@ -190,10 +190,17 @@ export interface OpenFgaRecipeOptions {
     readonly authorization?: string;
 }
 
+function carriesSyntax(id: string): boolean {
+    return id === "*" || id.includes("#") || id.includes(":");
+}
+
 export function createOpenFgaAuthorizer(options: OpenFgaRecipeOptions): ResourceAuthorizer {
     const { apiUrl, storeId, authorizationModelId, userType = "user", authorization } = options;
     return {
         check: async ({ subject, action, resource }) => {
+            if (carriesSyntax(subject.subject) || carriesSyntax(resource.id)) {
+                return "deny";
+            }
             const reply = (await postJson(
                 options.fetch,
                 `${apiUrl}/stores/${encodeURIComponent(storeId)}/check`,
@@ -211,7 +218,7 @@ export function createOpenFgaAuthorizer(options: OpenFgaRecipeOptions): Resource
 
 ### SpiceDB
 
-Send a `CheckPermission` request to the SpiceDB HTTP endpoint with the preshared key. A conditional permission counts as a denial because the response has not established that the caller meets the condition. [SpiceDB PermissionsService.CheckPermission](https://buf.build/authzed/api/docs/main:authzed.api.v1#authzed.api.v1.PermissionsService.CheckPermission)
+Send a `CheckPermission` request to the SpiceDB HTTP endpoint with the preshared key. A conditional permission counts as a denial because the response has not established that the caller meets the condition. An id of `*` is the wildcard reference in SpiceDB, not an object id, so the adapter denies it without calling SpiceDB; every other id is a structured field that SpiceDB validates itself. [SpiceDB PermissionsService.CheckPermission](https://buf.build/authzed/api/docs/main:authzed.api.v1#authzed.api.v1.PermissionsService.CheckPermission)
 
 This adapter uses `minimizeLatency`, so a cached result can still grant access just after revocation. To have the next check see a committed revocation, use `fullyConsistent` at the cost of higher latency (on CockroachDB, use `atLeastAsFresh` with the revocation's ZedToken). [SpiceDB consistency](https://authzed.com/docs/spicedb/concepts/consistency)
 
@@ -230,6 +237,9 @@ export function createSpiceDbAuthorizer(options: SpiceDbRecipeOptions): Resource
     const { endpoint, presharedKey, subjectType = "user" } = options;
     return {
         check: async ({ subject, action, resource }) => {
+            if (subject.subject === "*" || resource.id === "*") {
+                return "deny";
+            }
             const reply = (await postJson(
                 options.fetch,
                 `${endpoint}/v1/permissions/check`,

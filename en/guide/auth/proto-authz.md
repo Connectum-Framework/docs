@@ -302,8 +302,8 @@ Resolved options are cached in a `WeakMap` keyed by method descriptor. After the
 |----------|-------|
 | Unauthenticated + requires roles/scopes | `Code.Unauthenticated` |
 | Authenticated but roles/scopes not met | `Code.PermissionDenied` via `AuthzDeniedError` |
-| Interceptor default policy = deny, no match or resource rules, authenticated | `Code.PermissionDenied` |
-| Interceptor default policy = deny, no match or resource rules, unauthenticated | `Code.Unauthenticated` |
+| Interceptor default policy = deny, no match and no resource rules, authenticated | `Code.PermissionDenied` |
+| Interceptor default policy = deny, no match and no resource rules, unauthenticated | `Code.Unauthenticated` |
 
 `AuthzDeniedError` carries server-side details such as the rule name. Put
 `createErrorHandlerInterceptor()` before authz so it converts this error through
