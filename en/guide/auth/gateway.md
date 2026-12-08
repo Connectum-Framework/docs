@@ -75,9 +75,59 @@ The `headerMapping` object maps `AuthContext` fields to the header names your ga
 | `name` | Display name (string) | `x-user-name: John Doe` |
 | `roles` | JSON array of strings or comma-separated roles | `x-user-roles: ["admin","editor"]` or `x-user-roles: admin,editor` |
 
-A `roles` value that is a JSON array is used as sent (items that are not strings are dropped). Every other value is read as a comma-separated list, with the items trimmed and empty items dropped. That includes JSON of another kind: `x-user-roles: 123` or `true` is the single role `"123"` or `"true"`, not an empty list.
 | `scopes` | Space-separated scopes | `x-user-scopes: read write` |
 | `type` | Credential type (string) | `x-user-type: oidc` |
+
+A `roles` value that is a JSON array is used as sent (items that are not strings are dropped). Every other value is read as a comma-separated list, with the items trimmed and empty items dropped. That includes JSON of another kind: `x-user-roles: 123` or `true` is the single role `"123"` or `"true"`, not an empty list. This is the `auto` reading described below.
+
+### Declare the list format (1.4.0)
+
+::: warning Requires @connectum/auth 1.4.0
+On 1.3.0 `headerMapping.roles` and `headerMapping.scopes` take only a header name. Read [Identity mapping in 1.4](/en/migration/auth-identity#identity-mapping-in-1-4) before upgrading: a header that holds a JSON object now fails the call.
+:::
+
+Gateways send a list in different shapes: a JSON array, a delimited list, or base64 of a JSON array. From 1.4.0, `roles` and `scopes` take either a header name, as before, or `{ header, format }`, so a deployment can say which shape its gateway sends and have every other value refused:
+
+```typescript
+const gatewayAuth = createGatewayAuthInterceptor({
+  headerMapping: {
+    subject: 'x-user-id',
+    roles: { header: 'x-jwt-roles', format: 'base64-json' },
+    scopes: { header: 'x-jwt-scope', format: 'list' },
+  },
+  trustSource: {
+    header: 'x-gateway-secret',
+    expectedValues: [process.env.GATEWAY_SECRET!],
+  },
+});
+```
+
+| `format` | Reads | Anything else |
+|---|---|---|
+| `auto` (default, and the meaning of a bare header name) | A JSON array, with its string entries as sent: nothing is trimmed or split, and entries that are not strings are dropped. Every other value is a delimited list, split as under `list`, so a JSON scalar such as `123`, `true` or `null` is one item | A JSON object ends the call |
+| `list` | A delimited list: roles split on commas, scopes on any whitespace, except under the standard `x-auth-scopes` name, where scopes split on the single space character. Items are trimmed and empty items dropped. JSON is not looked at | Nothing is refused |
+| `json` | A JSON array whose entries are all strings. JSON `null` is an empty list | Refused |
+| `base64-json` | Base64 or base64url, padded or not, of such a JSON array. `null` is an empty list | Refused |
+
+A value that does not fit its format ends the call with `Unauthenticated`. The message names the header and the format and never the value:
+
+```text
+Invalid identity header: x-jwt-roles: expected base64 of a JSON array of strings (format base64-json)
+```
+
+Header stripping and the size limits described under [Header Stripping](#header-stripping) apply as before. `format` changes only how the value is read.
+
+A mapping that can never work throws a `TypeError` that names the option when the interceptor is created: a header name that is not valid, an unknown `format`, an unknown key beside `header` and `format` (a typo such as `formt` would otherwise leave the format off), or a function.
+
+#### Why there is no function form
+
+A function that reads headers would see values that the interceptor neither strips nor size-checks. It could carry a forged list past `stripHeaders`, the header limits and the decoding of the standard `x-auth-*` names. A declared format keeps those checks in one place.
+
+#### A JSON object now fails
+
+Before 1.4.0 a roles or scopes header that held a JSON object was read as a comma list, so `{"admin":true}` became the single role `{"admin":true}`. The call now ends with `Unauthenticated: Invalid identity header: <header>: ...`. A scopes header that holds a JSON array of strings was one scope of that text; it is now the array, as for roles.
+
+See [Read identities from providers and gateways](/en/guide/auth/identity-recipes#gateways) for what Envoy, Istio, Ory Oathkeeper, Caddy and Kong send.
 
 ### Credential Type and `defaultType`
 
@@ -187,6 +237,7 @@ not compensate for a mismatched subject header.
 ## Related
 
 - [Auth Overview](/en/guide/auth) -- all authentication strategies
+- [Identity providers and gateways](/en/guide/auth/identity-recipes) -- claim and header recipes
 - [JWT Authentication](/en/guide/auth/jwt) -- direct token verification
 - [Auth Context](/en/guide/auth/context) -- accessing identity in handlers
 - [@connectum/auth](/en/guide/auth) -- Package Guide

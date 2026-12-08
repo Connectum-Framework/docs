@@ -149,6 +149,7 @@ export const guideSections: GuideSection[] = [
                     { text: 'JWT authentication', link: '/en/guide/auth/jwt' },
                     { text: 'Gateway authentication', link: '/en/guide/auth/gateway' },
                     { text: 'Session authentication', link: '/en/guide/auth/session' },
+                    { text: 'Identity providers and gateways', link: '/en/guide/auth/identity-recipes' },
                     { text: 'Authorization', link: '/en/guide/auth/authorization' },
                     { text: 'Proto-based authorization', link: '/en/guide/auth/proto-authz' },
                     { text: 'Client credentials', link: '/en/guide/auth/client-interceptors' },

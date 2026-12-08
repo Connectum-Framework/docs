@@ -6,7 +6,7 @@ docType: migration
 
 # Auth Identity Handling
 
-> Applies to `@connectum/auth` 1.3.0.
+> Applies to `@connectum/auth` 1.3.0. The section [Identity mapping in 1.4](#identity-mapping-in-1-4) applies to 1.4.0.
 
 ## Does this apply to you?
 
@@ -90,6 +90,113 @@ createGatewayAuthInterceptor({
 ## Verify the upgrade
 
 Call a gateway-protected method with a valid trust header and forged `x-auth-roles`, `x-auth-scopes`, `x-auth-name` and `x-auth-claims` headers for a user without those fields: the handler, and any service the headers are forwarded to, must see none of them. Create the gateway interceptor with your trust list in a startup test: a CIDR block throws. Return `null` from your verifier in a test and expect `Unauthenticated`. Propagate an identity with a Cyrillic name and read it back with `parseAuthHeaders`.
+
+## Identity mapping in 1.4
+
+> Applies to `@connectum/auth` 1.4.0. The new options are off until you set them; the changed results below apply to configurations that already exist.
+
+Before 1.4.0, only an array of strings became roles. ZITADEL sends roles as an object keyed by role name, Entra ID and RFC 9068 send `scp` or `scope` as one space-delimited string, and Auth0 puts roles under a claim named like a URL, which a dot path can never reach. Each of these gave `roles: []` while the caller stayed authenticated. 1.4.0 reads these shapes through one mapping and refuses a claim it cannot read, so an authenticated caller no longer loses roles without a sign.
+
+### Does this apply to you?
+
+You need to act if any of these is true:
+
+- `claimsMapping.roles` or `claimsMapping.scopes` of `createJwtAuthInterceptor`, or of a `signedTokenTrust` issuer, names a claim that is not an array of strings or a string;
+- `claimsMapping.subject` names a claim that some tokens do not carry, and you rely on `sub` as the fallback;
+- you map `scopes` to a claim that tokens can omit, and rely on the standard `scope` claim as the fallback;
+- the JWT interceptor has no `scopes` mapping and a token can carry a `scope` claim that is neither a string nor an array of strings;
+- a gateway sends a roles or scopes header that holds a JSON object, or a scopes header that holds a JSON array;
+- your code reads its own `claimsMapping` or `headerMapping.roles` back as a string.
+
+Otherwise nothing changes for you.
+
+### Changed results
+
+| Case | Before | Now | What to do |
+|---|---|---|---|
+| A mapped roles or scopes claim is present but unreadable: an object, a number, a boolean, or an array that holds a non-string | Authenticated. The non-strings of an array were dropped, and any other shape gave an empty list | `Unauthenticated: Invalid identity claim: roles at <path>: expected string list, got <kind>`. In `signedTokenTrust`: `Unauthenticated: Untrusted internal request` | Decode a token and look at the claim. Give the mapping a segment array, `claimKeys`, `claimList` or a function that reads it, or remove the mapping if no rule checks the roles |
+| A roles claim that is a single string | No roles | One role | Check any rule that relied on that caller having no roles |
+| Absent claim, or JSON `null` | Empty list | Empty list. Also `null` in a gateway `json` or `base64-json` header | None |
+| No `scopes` mapping, `scope` claim present | A string was read; any other value gave no scopes | A string or an array of strings is read; any other present value is `Unauthenticated` | Map `scopes` to a function that turns the claim into a list of strings |
+| A mapped `scopes` claim that is absent | The standard `scope` claim was read instead | No scopes | Map `scopes` to the claim your tokens carry, or remove the mapping to read `scope` |
+| A mapped `subject` that is missing, not a string or an empty string | A missing or non-string value fell back to `sub` | `Unauthenticated: JWT missing subject claim`. `sub` is not used. (`signedTokenTrust` already refused.) Without a `subject` mapping, `sub` is read as before | Make the claim present, or remove the mapping |
+| A scopes string in the JWT interceptor, `signedTokenTrust`, or a gateway scopes header under a custom name | Split on the space character only | Split on any whitespace; empty parts are dropped. The standard `x-auth-scopes` header still splits on the space character, because Connectum writes it joined by one space and allows a tab inside a scope | None for ordinary scope strings |
+| A mapped `name` that is absent or not a string | The standard `name` claim was read instead | The caller has no name. Without a `name` mapping, `name` is read as before | Map `name` to the claim your tokens carry, or remove the mapping |
+| Gateway: a roles or scopes header that holds a JSON object | Read as a comma list: `{"admin":true}` was the single role `{"admin":true}` | `Unauthenticated: Invalid identity header: <header>: ...` | Have the gateway send an array or a delimited list, and declare its `format` |
+| Gateway: a scopes header that holds a JSON array of strings | One scope of that text | The array, as for roles | None unless a scope really was JSON text |
+
+The types widen too. The fields of `claimsMapping` change from `string` to `string | readonly string[] | function`, and `headerMapping.roles` and `headerMapping.scopes` from `string` to `string | { header, format }`. Code that reads its own mapping back as a string must narrow the type.
+
+### New options
+
+None of these change a result until you set them:
+
+- `claimsMapping` fields take an array of literal segments or a function, with `claimKeys` and `claimList` for common shapes. See [JWT authentication](/en/guide/auth/jwt#from-1-4-0).
+- `headerMapping.roles` and `headerMapping.scopes` take `{ header, format }`. See [Gateway authentication](/en/guide/auth/gateway#declare-the-list-format-1-4-0).
+- `createJwtAuthInterceptor` takes `typ` and `acceptToken`, which refuse a validly signed token of the wrong kind. See [Tell an access token from an ID token](/en/guide/auth/jwt#tell-an-access-token-from-an-id-token).
+- A mapping that can never work (an empty array, an empty segment, an object that is not a function), and a bad `typ`, `acceptToken` or gateway format, throw a `TypeError` that names the factory and the field when the interceptor is created.
+
+### Before and after: ZITADEL
+
+Before, on 1.3.0, the generic ZITADEL claim is an object keyed by role name, so a path mapping returned an empty list:
+
+```typescript
+// 1.3.0: the claim is an object, so roles is [] and the caller is still authenticated
+createJwtAuthInterceptor({
+  jwksUri: 'https://login.example.com/oauth/v2/keys',
+  issuer: 'https://login.example.com',
+  audience: 'my-project-id',
+  claimsMapping: { roles: 'urn:zitadel:iam:org:project:roles' },
+});
+```
+
+With 1.4.0 the same configuration ends the call with `Unauthenticated` when the claim is an object or an array that holds one, because the roles cannot be read as a list. Read the role names with `claimKeys`, and name the roles claim of the protected project:
+
+```typescript
+import { claimKeys, createJwtAuthInterceptor } from '@connectum/auth';
+
+createJwtAuthInterceptor({
+  jwksUri: 'https://login.example.com/oauth/v2/keys',
+  issuer: 'https://login.example.com',
+  audience: 'my-project-id',
+  claimsMapping: { roles: claimKeys(['urn:zitadel:iam:org:project:my-project-id:roles']) },
+  // an ID token has auth_time, an access token has jti
+  acceptToken: (claims) => typeof claims.jti === 'string' && claims.auth_time === undefined,
+});
+```
+
+See [Read identities from providers and gateways](/en/guide/auth/identity-recipes#zitadel) for the claim shape and its source.
+
+### Before and after: Auth0
+
+Auth0 puts roles under a claim named like a URL. A string path splits that name on its dots, so it never finds the claim:
+
+```typescript
+// 1.3.0 and 1.4.0: the path is split on '.', the claim is never found, roles is []
+createJwtAuthInterceptor({
+  jwksUri: 'https://tenant.eu.auth0.com/.well-known/jwks.json',
+  issuer: 'https://tenant.eu.auth0.com/',
+  audience: 'https://api.example.com',
+  claimsMapping: { roles: 'https://example.com/roles' },
+});
+```
+
+An absent claim is an empty list and not an error, so 1.4.0 does not warn about this configuration either. Replace the string with a segment array, and the roles are read:
+
+```typescript
+createJwtAuthInterceptor({
+  jwksUri: 'https://tenant.eu.auth0.com/.well-known/jwks.json',
+  issuer: 'https://tenant.eu.auth0.com/',
+  audience: 'https://api.example.com',
+  claimsMapping: { roles: ['https://example.com/roles'] },
+});
+```
+
+If the claim then holds a string of roles instead of an array, it is read as one role per whitespace-separated part. If it holds an object, the call is refused.
+
+### Verify the upgrade
+
+Decode a token from each provider you use and check the claim named by every `claimsMapping` field. Send one token per provider through the interceptor in a test and assert the roles and scopes the handler receives. Send a token whose roles claim is an object and expect `Unauthenticated`. For a gateway, send a roles header in the declared format and one in another shape, and expect the roles and `Unauthenticated`.
 
 ## Related
 
