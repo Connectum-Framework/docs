@@ -105,7 +105,7 @@ You need to act if any of these is true:
 - `claimsMapping.subject` names a claim that some tokens do not carry, and you rely on `sub` as the fallback;
 - you map `scopes` to a claim that tokens can omit, and rely on the standard `scope` claim as the fallback;
 - the JWT interceptor has no `scopes` mapping and a token can carry a `scope` claim that is neither a string nor an array of strings;
-- a gateway sends a roles or scopes header that holds a JSON object, or a scopes header that holds a JSON array;
+- a gateway sends a roles or scopes header that holds a JSON object, or a scopes header under a custom name that holds a JSON array;
 - your code reads its own `claimsMapping` or `headerMapping.roles` back as a string.
 
 Otherwise nothing changes for you.
@@ -123,7 +123,7 @@ Otherwise nothing changes for you.
 | A scopes string in the JWT interceptor, `signedTokenTrust`, or a gateway scopes header under a custom name | Split on the space character only | Split on any whitespace; empty parts are dropped. The standard `x-auth-scopes` header still splits on the space character, because Connectum writes it joined by one space and allows a tab inside a scope | None for ordinary scope strings |
 | A mapped `name` that is absent or not a string | The standard `name` claim was read instead | The caller has no name. Without a `name` mapping, `name` is read as before | Map `name` to the claim your tokens carry, or remove the mapping |
 | Gateway: a roles or scopes header that holds a JSON object | Read as a comma list: `{"admin":true}` was the single role `{"admin":true}` | `Unauthenticated: Invalid identity header: <header>: ...` | Have the gateway send an array or a delimited list, and declare its `format` |
-| Gateway: a scopes header that holds a JSON array of strings | One scope of that text | The array, as for roles | None unless a scope really was JSON text |
+| Gateway: a scopes header under a custom name that holds a JSON array of strings | One scope of that text | The array, as for roles. The standard `x-auth-scopes` header is not read as JSON under `auto`: a scope that looks like JSON stays one scope, and an object there is not refused | None unless a scope really was JSON text |
 
 The types widen too. The fields of `claimsMapping` change from `string` to `string | readonly string[] | function`, and `headerMapping.roles` and `headerMapping.scopes` from `string` to `string | { header, format }`. Code that reads its own mapping back as a string must narrow the type.
 
@@ -134,7 +134,7 @@ None of these change a result until you set them:
 - `claimsMapping` fields take an array of literal segments or a function, with `claimKeys` and `claimList` for common shapes. See [JWT authentication](/en/guide/auth/jwt#from-1-4-0).
 - `headerMapping.roles` and `headerMapping.scopes` take `{ header, format }`. See [Gateway authentication](/en/guide/auth/gateway#declare-the-list-format-1-4-0).
 - `createJwtAuthInterceptor` takes `typ` and `acceptToken`, which refuse a validly signed token of the wrong kind. See [Tell an access token from an ID token](/en/guide/auth/jwt#tell-an-access-token-from-an-id-token).
-- A mapping that can never work (an empty array, an empty segment, an object that is not a function), and a bad `typ`, `acceptToken` or gateway format, throw a `TypeError` that names the factory and the field when the interceptor is created.
+- A mapping that can never work (an empty array, an empty segment, an object that is not a function, or a `claimsMapping` that is not an object: an array, `null`, a string or a number), and a bad `typ`, `acceptToken` or gateway format, throw a `TypeError` that names the factory and the field when the interceptor is created.
 
 ### Before and after: ZITADEL
 

@@ -118,7 +118,7 @@ Each field of `claimsMapping` (`subject`, `name`, `roles`, `scopes`) takes one o
 | Array of segments | `['https://example.com/roles']` | A claim whose own name contains dots, colons or slashes. Each entry is one literal key and is never split |
 | Function of the claims | `claimKeys('roles')`, or your own `(claims) => string[]` | A claim that is not a list of strings |
 
-A function must be synchronous and free of side effects: it receives the verified claims and returns the value the field reads. A returned promise is not a value, and the call is refused. A function that throws ends the call with `Unauthenticated: Invalid identity claim: roles: mapping function failed`; the thrown error stays in the cause and is not sent.
+A function must be synchronous and free of side effects: it receives the verified claims and returns the value the field reads. A returned promise is not a value, and the call is refused with `Unauthenticated`; a rejected promise is handled, so it does not surface as an unhandled rejection. A function that throws ends the call with `Unauthenticated: Invalid identity claim: roles: mapping function failed`; the thrown error stays in the cause and is not sent.
 
 Two readers cover the claim shapes that a path cannot:
 
@@ -138,7 +138,7 @@ const jwtAuth = createJwtAuthInterceptor({
 });
 ```
 
-`claimKeys(path)` reads the keys of an object, or the union of the keys of an array of objects, in order of first appearance. `claimList(path, { separator })` splits a string on a string or regular expression and trims the parts. `normalizeList`, `resolvePath`, `IdentityMappingError` and the types `ClaimPath`, `ClaimMapper`, `ClaimsMapping` and `MappedField` are exported, so a function can be composed from them.
+`claimKeys(path)` reads the keys of an object, or the union of the keys of an array of objects, in order of first appearance. `claimList(path, { separator })` splits a string on a string or regular expression and trims the parts. A regular expression may hold capture groups; the text is split at the matches, and what a group matched is not a part. `normalizeList`, `resolvePath`, `IdentityMappingError` and the types `ClaimPath`, `ClaimMapper`, `ClaimsMapping` and `MappedField` are exported, so a function can be composed from them.
 
 #### Accepted shapes
 
@@ -164,7 +164,7 @@ A mapped `subject` is the only source of the subject. If the claim is missing, i
 
 #### Creation-time checks
 
-A mapping that can never work throws a `TypeError` that names the factory and the field when the interceptor is created: an empty array, an empty segment, or a value that is neither a string, an array of strings, nor a function. An empty string still means "not mapped".
+A mapping that can never work throws a `TypeError` that names the factory and the field when the interceptor is created: an empty array, an empty segment, or a value that is neither a string, an array of strings, nor a function. A `claimsMapping` that is not an object (an array, `null`, a string or a number) throws the same way; leave it out, or pass `undefined`, for no mapping. An empty string still means "not mapped".
 
 #### Find the claim shape
 
@@ -181,7 +181,7 @@ Signature, issuer, audience and expiry show that a token is genuine, not that it
 Two options close that gap:
 
 - `typ` is the expected JOSE header type, checked by `jose` after the signature. Use `'at+jwt'` for a provider that issues RFC 9068 access tokens.
-- `acceptToken(claims, header)` runs after signature, issuer, audience and expiry have passed, and before the claims are mapped. Only the literal `true` accepts the token. A truthy value, a returned promise, or a throw ends the call with `Unauthenticated: Authentication failed`, and the message of the thrown error is not sent.
+- `acceptToken(claims, header)` runs after signature, issuer, audience and expiry have passed, and before the claims are mapped. Only the literal `true` accepts the token. A truthy value, a returned promise, or a throw ends the call with `Unauthenticated: Authentication failed`, and the message of the thrown error is not sent. A returned promise is not awaited and cannot accept a token; if it rejects, the rejection is handled and does not surface as an unhandled rejection.
 
 For a provider that issues RFC 9068 access tokens, set `typ`:
 

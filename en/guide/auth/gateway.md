@@ -74,7 +74,6 @@ The `headerMapping` object maps `AuthContext` fields to the header names your ga
 | `subject` | User ID (string) | `x-user-id: user-123` |
 | `name` | Display name (string) | `x-user-name: John Doe` |
 | `roles` | JSON array of strings or comma-separated roles | `x-user-roles: ["admin","editor"]` or `x-user-roles: admin,editor` |
-
 | `scopes` | Space-separated scopes | `x-user-scopes: read write` |
 | `type` | Credential type (string) | `x-user-type: oidc` |
 
@@ -104,7 +103,7 @@ const gatewayAuth = createGatewayAuthInterceptor({
 
 | `format` | Reads | Anything else |
 |---|---|---|
-| `auto` (default, and the meaning of a bare header name) | A JSON array, with its string entries as sent: nothing is trimmed or split, and entries that are not strings are dropped. Every other value is a delimited list, split as under `list`, so a JSON scalar such as `123`, `true` or `null` is one item | A JSON object ends the call |
+| `auto` (default, and the meaning of a bare header name) | A JSON array, with its string entries as sent: nothing is trimmed or split, and entries that are not strings are dropped. Every other value is a delimited list, split as under `list`, so a JSON scalar such as `123`, `true` or `null` is one item. The exception is the standard `x-auth-scopes` header, which Connectum writes itself: it is split on the single space character and never read as JSON, so a scope such as `["admin"]` or `{"admin":true}` stays one scope | A JSON object ends the call, except in the standard `x-auth-scopes` header |
 | `list` | A delimited list: roles split on commas, scopes on any whitespace, except under the standard `x-auth-scopes` name, where scopes split on the single space character. Items are trimmed and empty items dropped. JSON is not looked at | Nothing is refused |
 | `json` | A JSON array whose entries are all strings. JSON `null` is an empty list | Refused |
 | `base64-json` | Base64 or base64url, padded or not, of such a JSON array. `null` is an empty list | Refused |
@@ -125,7 +124,9 @@ A function that reads headers would see values that the interceptor neither stri
 
 #### A JSON object now fails
 
-Before 1.4.0 a roles or scopes header that held a JSON object was read as a comma list, so `{"admin":true}` became the single role `{"admin":true}`. The call now ends with `Unauthenticated: Invalid identity header: <header>: ...`. A scopes header that holds a JSON array of strings was one scope of that text; it is now the array, as for roles.
+Before 1.4.0 a roles or scopes header that held a JSON object was read as a comma list, so `{"admin":true}` became the single role `{"admin":true}`. The call now ends with `Unauthenticated: Invalid identity header: <header>: ...`. A scopes header under a custom name that holds a JSON array of strings was one scope of that text; it is now the array, as for roles.
+
+The standard `x-auth-scopes` header is exempt under `auto`. Connectum writes it with the scopes joined by one space, and a scope may be any text without a space, so `{"admin":true}` or `["admin"]` there is a granted scope and not a JSON value. It stays one scope and the call is not refused. A `json` or `base64-json` format declared for that header still parses JSON.
 
 See [Read identities from providers and gateways](/en/guide/auth/identity-recipes#gateways) for what Envoy, Istio, Ory Oathkeeper, Caddy and Kong send.
 
