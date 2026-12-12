@@ -4,7 +4,7 @@
 
 > **sharedSecretTrust**(`options`): [`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:409](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L409)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:410](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L410)
 
 Trust source that constant-time compares a single shared secret (ADR-029
 option (c)).

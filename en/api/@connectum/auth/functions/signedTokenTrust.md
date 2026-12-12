@@ -4,7 +4,7 @@
 
 > **signedTokenTrust**(`options`): [`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:255](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L255)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:256](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L256)
 
 Trust source that verifies a per-service signed JWT via issuer-bound JWKS
 (ADR-029 option (b) — non-mesh per-service containment, NOT a shared secret).

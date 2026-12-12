@@ -4,7 +4,7 @@
 
 > **createCircuitBreakerInterceptor**(`options?`): `Interceptor`
 
-Defined in: [circuit-breaker.ts:108](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/circuit-breaker.ts#L108)
+Defined in: [circuit-breaker.ts:110](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/circuit-breaker.ts#L110)
 
 Create circuit breaker interceptor
 
@@ -32,6 +32,8 @@ The default is one shared breaker. Set `keyBy` to `"service"` or `"method"`
 to keep independent state per protobuf service or service/method pair.
 Use a fixed set of descriptors: entries persist for the interceptor's lifetime.
 Use separate interceptors for different addresses of the same service.
+With `keyBy: "method"`, opening the circuit for Billing.Charge still lets
+Billing.Refund reach the service through its own closed circuit.
 
 `threshold` must be an integer of at least 1 and `halfOpenAfter` an integer from
 0 to 2147483647 milliseconds; anything else throws at construction (`TypeError`

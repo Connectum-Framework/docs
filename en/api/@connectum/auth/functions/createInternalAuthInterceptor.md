@@ -4,7 +4,7 @@
 
 > **createInternalAuthInterceptor**(`options`): `Interceptor`
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:90](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L90)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:91](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L91)
 
 Create an internal (service-to-service) authentication interceptor.
 
