@@ -10,8 +10,9 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const hash = (source) => createHash('sha256').update(source).digest('hex');
 const edits = JSON.parse(read('tests/guide/release-target-edits.json'));
 const preserved = JSON.parse(read('tests/guide/preserved-sections.json'));
-if (process.argv[2] === '--release-baseline') {
-    const revision = process.argv[3];
+const reviewedRelease = 'af3181be542acd123e84d3a6ac8fac82d71df2f3';
+if (process.argv[2] === undefined || process.argv[2] === '--release-baseline') {
+    const revision = process.argv[2] === undefined ? reviewedRelease : process.argv[3];
     assert.ok(revision && /^[a-f0-9]{40}$/.test(revision), 'Supply the full reviewed release-documentation commit SHA.');
     for (const page of preserved) {
         const path = `${page.detail.slice(1)}.md`;
@@ -51,17 +52,4 @@ if (process.argv[2] === '--navigation-baseline') {
     console.log(`Preserved ${preserved.length} complete pages across approved navigation edits.`);
     process.exit(0);
 }
-for (const edit of edits) {
-    const page = preserved.find((page) => page.detail === edit.detail);
-    assert.ok(page, edit.detail);
-    const source = read(`${page.detail.slice(1)}.md`).replace(`\n[Overview](${page.route})\n`, '');
-    let baseline = source;
-    for (const { before, after } of [...edit.replacements].reverse()) {
-        assert.equal(baseline.split(after).length, 2, `The editorial replacement must be unique: ${after}`);
-        baseline = baseline.replace(after, before);
-    }
-    assert.equal(hash(baseline), edit.baselineSha256, `${edit.detail}: changes exceed the approved release wording`);
-    page.sha256 = hash(source);
-    console.log(`${page.detail}: ${page.sha256}`);
-}
-writeFileSync(new URL('tests/guide/preserved-sections.json', root), `${JSON.stringify(preserved, null, 2)}\n`);
+throw new Error('Usage: node scripts/update-guide-preservation.mjs [--release-baseline <commit> | --navigation-baseline <checkout>]');

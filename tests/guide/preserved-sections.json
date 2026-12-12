@@ -336,7 +336,7 @@
   {
     "route": "/en/guide/events",
     "detail": "/en/guide/events/concepts",
-    "sha256": "4b53cb12d750153ec4c56cc49dc978943b56390e1b97cf3318bb4467f3981e83",
+    "sha256": "6cfa6fe74f41290e94556f3ce3e30cf4d529e420d518b0f93e68079a0536f976",
     "anchors": [
       {
         "id": "events",
@@ -383,7 +383,7 @@
         "title": "Learn More"
       }
     ],
-    "navigationSha256": "abfa859481ad756b3243af12e34eb456098bca12e40cefe77d97bf50e59eb322",
+    "navigationSha256": "02a576e90e0b97b92b5e70170a1be1bda56385a3383a52ae628a772a4c9a8288",
     "navigationBaselineSha256": "abfa859481ad756b3243af12e34eb456098bca12e40cefe77d97bf50e59eb322"
   },
   {

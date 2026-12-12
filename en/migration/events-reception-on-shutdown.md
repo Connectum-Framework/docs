@@ -25,7 +25,7 @@ From 1.3.0 the bus stops receiving **when the signal aborts**:
 
 - it ends its subscriptions;
 - a delivery that is already on its way is returned to the broker with a requeue, so it is handled after the restart or by another consumer of the group;
-- handlers that are running are not touched: they finish, can still publish through `ctx.publish`, and `stop()` drains them and disconnects as before;
+- running handlers receive cancellation through `ctx.signal`. They can finish cooperatively and relay through `ctx.publish` until the bus cancels the drain. The bus drains them according to its [shutdown settings](/en/guide/events/concepts#shutdown-drain) before disconnecting.
 - the subscriptions are ended once, whichever of the abort and `stop()` comes first.
 
 A bus you start yourself behaves the same way with its own signal: after the abort it handles no delivery, but `publish()` keeps working until `stop()` releases it. Starting a bus with a signal that is already aborted subscribes and ends the subscriptions at once.

@@ -54,7 +54,7 @@ Everything else is refused with an error:
 | `ctx.publish` of an abandoned handler after the bus was started again | Rejected |
 | `bus.publish` from anywhere while the bus stops | Rejected, with an error that says the bus is stopping |
 
-`stop()` waits for the admitted publishes after the handlers have drained and before the adapter is disconnected, even when the handler did not await them. That wait is bounded by `drainAbortGrace` when it is set and unbounded otherwise, like the wait for the handlers themselves. It shares the grace window that starts at the abort, so the bus budget stays `drainTimeout` + `drainAbortGrace`. It does not use `drainPublishTimeout`, which only covers `bus.publish()` calls that were pending when `stop()` began.
+`stop()` waits for admitted publishes after handlers drain, even if the handler returned without awaiting them. This wait shares the remaining `drainAbortGrace` window after drain cancellation. If no drain cancellation occurred, the relay gets its own grace window. Without grace the wait is unbounded. Adapter disconnect can still take longer. Only ordinary `bus.publish()` calls pending when shutdown began use `drainPublishTimeout`.
 
 The republish of the built-in [DLQ middleware](/en/guide/events/middleware) made while the bus stops is awaited the same way.
 

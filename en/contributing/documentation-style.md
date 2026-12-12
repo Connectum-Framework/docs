@@ -68,6 +68,30 @@ in-process tests do not establish network or TLS behavior.
 
 ## Overview-first Guides
 
+From the documentation repository with full Git history, run the updater.
+It compares each preserved page with the reviewed release commit,
+applying the approved wording edits and normalizing navigation before writing
+the fixtures. Run it twice to check that the fixtures stay unchanged,
+then run the guide tests.
+
+```bash
+node scripts/update-guide-preservation.mjs
+node scripts/update-guide-preservation.mjs
+pnpm guide:test
+```
+
+The `--release-baseline <full-commit-SHA>` option requires a 40-character
+commit SHA. It overrides the commit for one run and writes the fixtures.
+Use a disposable checkout to try a different commit.
+
+To adopt a new reviewed release, set `reviewedRelease` in
+`scripts/update-guide-preservation.mjs` and the explicit baseline argument
+in `tests/guide/preservation-updater.test.mjs` to the same full commit SHA.
+Check the wording replacements against that release. Run the sequence above
+without an override and review the changes to `tests/guide/preserved-sections.json`
+and `tests/guide/release-target-edits.json` before committing them with both
+SHA updates. The test compares the default and explicit runs with those files.
+
 The first page of each Guide sidebar topic teaches one idea before asking the
 reader to configure it. Keep its opening understandable without following an
 API reference, expanding a disclosure or watching an animation.
@@ -336,6 +360,15 @@ the packed packages, which catches an example that no longer matches the code. I
 the `dist` of every package as it is and does not build, so run `pnpm build` first after
 any source edit; otherwise it checks the examples against stale output. Both commands are
 listed in [CLI Commands](/en/contributing/cli-commands).
+
+TypeDoc replaces the output directory, including compatibility pages for API
+entries that moved between categories. After regenerating the API, restore
+and check those pages from the documentation repository.
+
+```bash
+pnpm docs:routes
+pnpm docs:routes:check
+```
 
 ## Canonical ownership
 

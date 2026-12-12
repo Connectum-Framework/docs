@@ -7,9 +7,23 @@ outline: deep
 
 # JWT Authentication
 
+::: info Requires @connectum/auth 1.4.0
+Check mapped roles before upgrading. In 1.3.0, `["admin", 1]` contributes
+the role `"admin"`. In 1.4.0 the same mapped claim fails authentication
+with `Unauthenticated`. An empty mapping path (`roles: ""`) leaves roles unmapped.
+:::
+
 `createJwtAuthInterceptor` verifies JSON Web Tokens from the `Authorization: Bearer <token>` header. It supports three key resolution strategies: JWKS, HMAC secret, and public key.
 
 ## JWKS (Recommended for Production)
+
+::: info Requires @connectum/auth 1.4.0
+Set `requireIssuerAndAudience: true` alongside `algorithms: ['RS256']` for the
+RS256 provider below. The interceptor checks both expectations at creation
+and copies the lists. Missing values, empty strings, empty arrays and arrays
+with missing entries throw a `TypeError`. By default each omitted expectation
+skips that check and an empty list matches no token.
+:::
 
 JWKS (JSON Web Key Set) is the recommended approach. The interceptor fetches and caches signing keys from the identity provider automatically:
 
@@ -97,6 +111,8 @@ A token that fails verification (bad signature, wrong issuer or audience, expire
 ## Map roles and scopes with `claimsMapping`
 
 `claimsMapping.roles` reads an array and keeps only its string elements. A missing claim, a string, or any other non-array value gives the caller an empty role list without an error. `claimsMapping.scopes` accepts a space-separated string or an array. For an array, it keeps only the strings.
+
+This filtering applies to 1.3.0. Starting with 1.4.0, a mapped array containing a non-string fails authentication, as shown in the upgrade notice above.
 
 Each dot in a mapping path starts a new key. For example, `realm_access.roles` reads the `roles` field inside `realm_access`. A literal dot in a claim name cannot be escaped, so a path cannot address an Auth0 claim named `https://example.com/roles`.
 

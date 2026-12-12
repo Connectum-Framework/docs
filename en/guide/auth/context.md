@@ -109,6 +109,9 @@ The `AuthContext` object contains the following fields:
 
 ## Cross-Service Propagation
 
+Propagate identity from the authenticated context. Keep [internal credentials](./proto-authz)
+out of forwarded request headers.
+
 Enable the authentication interceptor's `propagateHeaders` to write the verified
 identity into the current request's headers. It does not send a downstream
 request itself. To carry those fields on `ctx.call` or `ctx.stream`, also list the

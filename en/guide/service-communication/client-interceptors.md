@@ -151,6 +151,11 @@ signal-unaware handlers, see [Cancellation and Streaming Scope](/en/guide/interc
 
 ### Circuit Breaker Behavior
 
+::: info Requires @connectum/interceptors 1.4.0
+Use [method isolation](../interceptors/circuit-breaker) for independent
+operations on one endpoint. A service key groups all of its methods.
+:::
+
 Each circuit breaker instance tracks consecutive failures classified by its
 failure predicate. Use a separate instance for each downstream transport:
 

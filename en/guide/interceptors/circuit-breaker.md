@@ -22,9 +22,18 @@ const transport = createConnectTransport({
 });
 ```
 
-Each factory call creates one breaker shared by every call through that
-interceptor. Upstreams that must trip independently need separate interceptors
-on separate transports. Streaming calls are skipped by default.
+By default all calls through one interceptor share the same breaker.
+Streaming calls are skipped by default.
+
+::: info Requires @connectum/interceptors 1.4.0
+Use `createCircuitBreakerInterceptor({ keyBy: 'service' })` for one breaker per
+protobuf service or `keyBy: 'method'` for each service and method pair.
+For example, separate charging from refunds so failures charging a card leave
+the refund path available. Each key gets its own failure count and one recovery
+probe. Entries persist, so use a fixed set of descriptors. Two endpoints of
+the same protobuf service share keys. Use separate interceptors per endpoint
+when their failures must be independent.
+:::
 
 ## Classify failures
 
