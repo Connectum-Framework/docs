@@ -68,12 +68,20 @@ in-process tests do not establish network or TLS behavior.
 
 ## Overview-first Guides
 
-Run `node scripts/update-guide-preservation.mjs` with the full Git history
-available. It compares each preserved page with the reviewed release commit,
+From the documentation repository with full Git history, run the updater.
+It compares each preserved page with the reviewed release commit,
 applying the approved wording edits and normalizing navigation before writing
-the fixtures. Run it again to check that the fixtures stay unchanged.
+the fixtures. Run it twice to check that the fixtures stay unchanged,
+then run the guide tests.
+
+```bash
+node scripts/update-guide-preservation.mjs
+node scripts/update-guide-preservation.mjs
+pnpm guide:test
+```
+
 Use `--release-baseline <full-commit-SHA>` only to select another reviewed
-release. Run `pnpm guide:test` after updating the fixtures.
+release.
 
 The first page of each Guide sidebar topic teaches one idea before asking the
 reader to configure it. Keep its opening understandable without following an
@@ -344,9 +352,14 @@ the `dist` of every package as it is and does not build, so run `pnpm build` fir
 any source edit; otherwise it checks the examples against stale output. Both commands are
 listed in [CLI Commands](/en/contributing/cli-commands).
 
-After regenerating the API, run `pnpm docs:routes` and `pnpm docs:routes:check`
-in the documentation repository. TypeDoc replaces the output directory, including
-compatibility pages for API entries that moved between categories.
+TypeDoc replaces the output directory, including compatibility pages for API
+entries that moved between categories. After regenerating the API, restore
+and check those pages from the documentation repository.
+
+```bash
+pnpm docs:routes
+pnpm docs:routes:check
+```
 
 ## Canonical ownership
 

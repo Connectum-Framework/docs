@@ -112,6 +112,8 @@ A token that fails verification (bad signature, wrong issuer or audience, expire
 
 `claimsMapping.roles` reads an array and keeps only its string elements. A missing claim, a string, or any other non-array value gives the caller an empty role list without an error. `claimsMapping.scopes` accepts a space-separated string or an array. For an array, it keeps only the strings.
 
+This filtering applies to 1.3.0. Starting with 1.4.0, a mapped array containing a non-string fails authentication, as shown in the upgrade notice above.
+
 Each dot in a mapping path starts a new key. For example, `realm_access.roles` reads the `roles` field inside `realm_access`. A literal dot in a claim name cannot be escaped, so a path cannot address an Auth0 claim named `https://example.com/roles`.
 
 For other claim shapes, use `createAuthInterceptor` with a custom `verifyCredentials`. ZITADEL's generic roles claim describes the client application's project. This example reads the claim for the protected project and keeps each role granted in the configured organization. [ZITADEL reserved claims](https://zitadel.com/docs/apis/openidoauth/claims#reserved-claims)

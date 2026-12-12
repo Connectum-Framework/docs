@@ -165,8 +165,11 @@ const authz = createProtoAuthzInterceptor({
 ```
 
 ::: info Requires @connectum/auth 1.4.0
-For a method with resource rules, an inherited service deny lets evaluation
-continue to the fallback rules. A method's own deny remains final. Every
+For a method with resource rules, the interceptor evaluates `requires` before
+the policy. A caller who meets the requirements proceeds to the resource
+checks even when the method policy is `deny`. If evaluation reaches the
+policy, a method's own deny ends the call, while an inherited service deny
+lets evaluation continue to the fallback rules. Every
 allowing path, including `defaultPolicy: 'allow'`, still requires an
 authenticated caller for the resource checks.
 :::
