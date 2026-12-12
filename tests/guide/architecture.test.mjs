@@ -12,8 +12,8 @@ test('the homepage primary CTA starts learning and its secondary CTA opens the c
     const home = read('.vitepress/theme/components/HomePage.vue');
     assert.match(home, /class="home-eyebrow">Microservices framework<\/p>/);
     assert.match(home, /id="home-title">Proto is the single source of truth<\/h1>/);
-    assert.match(home, /Connectum provides a TypeScript service runtime for proto contracts, request middleware, security, observability, and operations\./);
-    assert.match(home, /class="home-button home-button--primary" href="\/en\/guide\/about">Get started<\/a>/);
+    assert.match(home, /TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun/);
+    assert.match(home, /class="home-button home-button--primary" href="\/en\/guide\/quickstart">Run your first RPC<\/a>/);
     assert.match(home, /class="home-button home-button--secondary" href="\/en\/guide\/production\/architecture">Explore architecture<\/a>/);
 });
 

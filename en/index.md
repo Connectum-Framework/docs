@@ -1,7 +1,7 @@
 ---
 layout: home
 title: Connectum — gRPC and ConnectRPC for TypeScript
-description: Build TypeScript microservices with gRPC and ConnectRPC using explicit contracts, middleware, and optional modules.
+description: Build TypeScript microservices on gRPC and ConnectRPC for Node.js and Bun, with shared server lifecycle and middleware wiring.
 pageClass: home-page
 docType: landing
 ---
@@ -22,6 +22,8 @@ import { greeterService } from './services/greeterService.ts';
 const server = createServer({
   services: [greeterService],
   port: 5000,
+  allowHTTP1: false,
+  readMaxBytes: 1024 * 1024,
   protocols: [Healthcheck({ httpEnabled: true }), Reflection()],
   interceptors: createDefaultInterceptors(),
   shutdown: { autoShutdown: true },
