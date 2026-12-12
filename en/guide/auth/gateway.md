@@ -77,7 +77,7 @@ The `headerMapping` object maps `AuthContext` fields to the header names your ga
 | `scopes` | Space-separated scopes | `x-user-scopes: read write` |
 | `type` | Credential type (string) | `x-user-type: oidc` |
 
-A `roles` value that is a JSON array is used as sent (items that are not strings are dropped). Every other value is read as a comma-separated list, with the items trimmed and empty items dropped. That includes JSON of another kind: `x-user-roles: 123` or `true` is the single role `"123"` or `"true"`, not an empty list. This is the `auto` reading described below.
+In 1.3.0 a JSON array in `roles` contributes only its string entries. Other values are read as comma-separated lists, with items trimmed and empty items dropped. For example, `x-user-roles: 123` gives the caller the single role `"123"`.
 
 ### Declare the list format (1.4.0)
 
@@ -103,7 +103,7 @@ const gatewayAuth = createGatewayAuthInterceptor({
 
 | `format` | Reads | Anything else |
 |---|---|---|
-| `auto` (default, and the meaning of a bare header name) | A JSON array, with its string entries as sent: nothing is trimmed or split, and entries that are not strings are dropped. Every other value is a delimited list, split as under `list`, so a JSON scalar such as `123`, `true` or `null` is one item. The exception is the standard `x-auth-scopes` header, which Connectum writes itself: it is split on the single space character and never read as JSON, so a scope such as `["admin"]` or `{"admin":true}` stays one scope | A JSON object ends the call, except in the standard `x-auth-scopes` header |
+| `auto` (default for a bare header name) | JSON arrays keep only string entries, without trimming or splitting them. Plain text and JSON scalars such as `123`, `true` and `null` use the `list` rules. The standard `x-auth-scopes` header always splits scopes on single spaces and skips JSON detection, so `["admin"]` or `{"admin":true}` stays one scope | A JSON object ends the call, except for scopes in `x-auth-scopes` |
 | `list` | A delimited list: roles split on commas, scopes on any whitespace, except under the standard `x-auth-scopes` name, where scopes split on the single space character. Items are trimmed and empty items dropped. JSON is not looked at | Nothing is refused |
 | `json` | A JSON array whose entries are all strings. JSON `null` is an empty list | Refused |
 | `base64-json` | Base64 or base64url, padded or not, of such a JSON array. `null` is an empty list | Refused |

@@ -110,7 +110,7 @@ Each dot in a mapping path starts a new key. For example, `realm_access.roles` r
 The mapping forms, `claimKeys`, `claimList`, the claim-shape errors, `typ` and `acceptToken` below ship in 1.4.0. A 1.3.0 server accepts only a dot path in each field. Upgrading changes some results, so read [Identity mapping in 1.4](/en/migration/auth-identity#identity-mapping-in-1-4) first.
 :::
 
-Each field of `claimsMapping` (`subject`, `name`, `roles`, `scopes`) takes one of three forms:
+An empty string leaves a field unmapped. For example, `claimsMapping.roles: ""` reads no roles. To map `subject`, `name`, `roles` or `scopes`, choose one of these three forms.
 
 | Form | Example | Use it for |
 |---|---|---|
