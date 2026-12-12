@@ -6,7 +6,11 @@ docType: migration
 
 # Auth Identity Handling
 
-> Applies to `@connectum/auth` 1.3.0. The section [Identity mapping in 1.4](#identity-mapping-in-1-4) applies to 1.4.0.
+This guide covers `@connectum/auth` 1.3.0.
+
+::: warning Requires @connectum/auth 1.4.0
+When upgrading from 1.3.0, check both [subject validation](#subjects-in-140) and [identity mapping](#identity-mapping-in-1-4). They can change which credentials your current configuration accepts.
+:::
 
 ## Does this apply to you?
 
@@ -17,9 +21,10 @@ You need to act if any of these is true:
 - `verifyCredentials` (`createAuthInterceptor`) or `mapSession` (`createSessionAuthInterceptor`) can return anything other than a complete `AuthContext`, for example `null` after a failed lookup or an object without `scopes` or `claims`;
 - you turn `propagateHeaders` on and an identity has a scope that is empty or contains a space, a subject over 512 characters, a type over 128, a name over 256, or roles, scopes or claims whose serialized value is over 8192 characters;
 - a header name option (`headerMapping`, `trustSource.header`, `stripHeaders`, or the `header` of an internal trust source) is not a valid HTTP header name, a gateway `defaultType` is empty, over 128 characters or has a lone surrogate while `propagateHeaders` is on, or the client gateway interceptor gets an empty or whitespace-edged `secret`, an empty `subject` or malformed `roles`;
-- a service that does not use `@connectum/auth` reads `x-auth-subject`, `x-auth-name`, `x-auth-type` or `x-auth-scopes` and can now receive users with non-Latin names.
+- a service that does not use `@connectum/auth` reads `x-auth-subject`, `x-auth-name`, `x-auth-type` or `x-auth-scopes` and can now receive users with non-Latin names;
+- you are upgrading to 1.4.0 and your code supplies or relies on a subject or type that is empty after control characters are removed.
 
-Otherwise nothing changes for you. Identities that fit, and ASCII and Latin-1 text, are written as before, with two exceptions that are now encoded (`utf-8''` plus percent-encoding). A subject, name, type or scope with a space or tab at either end used to be trimmed by the platform, so a subject of U+0020 followed by `alice` and the subject `alice` were one identity; they are now two. A text that itself starts with `utf-8''` is encoded so that readers can tell it from an encoded one.
+Identities that fit, and ASCII and Latin-1 text, are written as before, with two exceptions that are now encoded (`utf-8''` plus percent-encoding). A subject, name, type or scope with a space or tab at either end used to be trimmed by the platform, so a subject of U+0020 followed by `alice` and the subject `alice` were one identity; they are now two. A text that itself starts with `utf-8''` is encoded so that readers can tell it from an encoded one.
 
 ## Required changes
 
@@ -52,6 +57,44 @@ A subject, name, type or scope with a character above U+00FF (Cyrillic, CJK, an 
 ### String options are checked when the interceptor is created
 
 Options whose value is used as a header name or written into a header used to fail only when a request arrived, as an internal error. Creating the interceptor now throws a `TypeError` (or a `RangeError` for a length) that names the option when a header name is not a valid HTTP header name, when a gateway `defaultType` is empty, longer than 128 characters or holds a lone surrogate while `propagateHeaders` is on (with it off the value is accepted as before), and when the client gateway interceptor gets an empty `secret`, one with a line break, a character above U+00FF or a space or tab at either end, an empty `subject` or one with a line break or a lone surrogate, or `roles` that is not an array of strings without holes. The writer also refuses an empty subject or type, which the reader would not read back.
+
+### Subjects in 1.4.0 {#subjects-in-140}
+
+If a verifier, mapper, trust source or gateway supplies a subject that is empty after cleaning, give it the caller's actual identifier or reject the credential. Replace any fixed trust option that fails this check. If the gateway has no type to send, omit the type header and configure `defaultType` with the value you want handlers to receive.
+
+The subject check ignores U+0000–U+0008, U+000B–U+000C, U+000E–U+001F and DEL (U+007F). Spaces and tabs count, even when they make up the whole subject. If a verifier returns `a\x01b`, the handler sees the original subject and the standard identity header carries `ab`, as before. Standard identity headers still reject NUL, CR and LF before cleaning.
+
+1.4.0 rejects both `""` and a subject made entirely of removable controls. Each interceptor ends the call with `Unauthenticated` before the handler runs, even when headers are not propagated.
+
+| Interceptor | Source of the subject | Error text |
+| --- | --- | --- |
+| `createAuthInterceptor` | Result of `verifyCredentials` | `Authentication failed` |
+| `createJwtAuthInterceptor` | JWT `sub` or the claim mapped by `claimsMapping.subject` | `JWT missing subject claim` |
+| `createSessionAuthInterceptor` | Result of `mapSession` | `Session mapping failed` |
+| `createInternalAuthInterceptor` | Identity returned by a built-in or custom trust source for an internal method | `Untrusted internal request` |
+| `createGatewayAuthInterceptor` | Subject header named by `headerMapping.subject` | `Missing subject header from gateway` |
+
+In 1.3.0, the generic and session interceptors accepted `""` only with `propagateHeaders` off. The internal interceptor also accepted `""` and has no header propagation. JWT and the gateway already rejected `""`.
+
+A subject made entirely of removable controls could reach the handler through the generic, session, internal or JWT interceptor in 1.3.0. The gateway already rejected it under the standard subject header. 1.4.0 extends that check to custom header names.
+
+With a valid subject, `createGatewayAuthInterceptor` uses `defaultType` (by default, `"gateway"`) when a standard or custom type header is empty after cleaning. In 1.3.0 a present empty header yielded `""`. A type made only of removable controls yielded `""` under the standard name and kept its raw value under a custom name.
+
+`parseAuthHeaders` now returns `undefined` for a subject header that cleans to an empty string. It used to return an identity with subject `""` when the incoming header contained only removable controls. With a valid subject, a type header made of those controls now yields `"unknown"` in place of `""`.
+
+`setAuthHeaders` used to write an empty header for a subject or type made of removable controls. It now leaves all headers untouched and throws `UnsafeHeaderValueError`. The message is `AuthContext.subject must not be empty, when auth headers are propagated (the reader would not read it back)`, with `AuthContext.type` in the same message for a type. The propagation helper `propagateAuthHeaders` wraps that error in a `ConnectError` with code `Unauthenticated` and text `Authentication failed`.
+
+In 1.3.0, these factories accepted `""` and strings made entirely of removable controls for the fixed identity options below. 1.4.0 throws a `TypeError` naming the option at creation. A non-string value passed at runtime also raises a `TypeError`.
+
+- `sharedSecretTrust` checks `subject` and `type`.
+- `meshIdentityTrust` checks each `allowlist[i].principal` and the shared `type`.
+- `signedTokenTrust` checks `type` and each issuer key used as a subject. If the issuer sets `claimsMapping.subject`, its mapped subject is checked when the request arrives.
+
+For example, an empty principal in the first allowlist entry gives the message `@connectum/auth: meshIdentityTrust allowlist[0].principal must hold a character after the control characters are removed; it is the subject of every identity`. For an empty type the message ends with `it is the type of every identity`.
+
+In 1.3.0, `createClientGatewayInterceptor` already threw a `TypeError` for `subject: ""`, as did `createGatewayAuthInterceptor` for `defaultType: ""` with `propagateHeaders: true`. 1.4.0 extends those checks to strings made entirely of removable controls. Both constructors prefix the writer's message with `@connectum/auth: createClientGatewayInterceptor subject: ` or `@connectum/auth: Gateway auth defaultType: `, respectively.
+
+To verify the upgrade, check your verifier or mapper with a credential that has no usable subject. Expect the error for that interceptor and confirm the handler never runs. If you use a gateway type fallback, check the type your handler receives against your configured `defaultType`.
 
 ### Cached identities are copied per request
 
@@ -102,24 +145,23 @@ Before 1.4.0, only an array of strings became roles. ZITADEL sends roles as an o
 You need to act if any of these is true:
 
 - `claimsMapping.roles` or `claimsMapping.scopes` of `createJwtAuthInterceptor`, or of a `signedTokenTrust` issuer, names a claim that is not an array of strings or a string;
-- `claimsMapping.subject` names a claim that some tokens do not carry, and you rely on `sub` as the fallback;
+- a mapped JWT roles claim holds a string instead of an array;
+- `claimsMapping.subject` or `claimsMapping.name` names a claim that can be absent or have a non-string value, and you rely on the standard claim as a fallback;
 - you map `scopes` to a claim that tokens can omit, and rely on the standard `scope` claim as the fallback;
 - the JWT interceptor has no `scopes` mapping and a token can carry a `scope` claim that is neither a string nor an array of strings;
 - a gateway sends a roles or scopes header that holds a JSON object, or a scopes header under a custom name that holds a JSON array;
 - your code reads its own `claimsMapping` or `headerMapping.roles` back as a string.
-
-Otherwise nothing changes for you.
 
 ### Changed results
 
 | Case | Before | Now | What to do |
 |---|---|---|---|
 | A mapped roles or scopes claim is present but unreadable: an object, a number, a boolean, or an array that holds a non-string | Authenticated. The non-strings of an array were dropped, and any other shape gave an empty list | `Unauthenticated: Invalid identity claim: roles at <path>: expected string list, got <kind>`. In `signedTokenTrust`: `Unauthenticated: Untrusted internal request` | Decode a token and look at the claim. Give the mapping a segment array, `claimKeys`, `claimList` or a function that reads it, or remove the mapping if no rule checks the roles |
-| A roles claim that is a single string | No roles | One role | Check any rule that relied on that caller having no roles |
+| A mapped JWT roles claim holds a string | No roles | One role per nonempty whitespace-separated part. For example, `"admin  editor"` gives `["admin", "editor"]` | Check any rule that relied on that caller having no roles |
 | Absent claim, or JSON `null` | Empty list | Empty list. Also `null` in a gateway `json` or `base64-json` header | None |
 | No `scopes` mapping, `scope` claim present | A string was read; any other value gave no scopes | A string or an array of strings is read; any other present value is `Unauthenticated` | Map `scopes` to a function that turns the claim into a list of strings |
 | A mapped `scopes` claim that is absent | The standard `scope` claim was read instead | No scopes | Map `scopes` to the claim your tokens carry, or remove the mapping to read `scope` |
-| A mapped `subject` that is missing, not a string or an empty string | A missing or non-string value fell back to `sub` | `Unauthenticated: JWT missing subject claim`. `sub` is not used. (`signedTokenTrust` already refused.) Without a `subject` mapping, `sub` is read as before | Make the claim present, or remove the mapping |
+| A mapped JWT subject is missing or is not a string | The interceptor fell back to `sub` | `Unauthenticated: JWT missing subject claim`. The interceptor reads `sub` only if `claimsMapping.subject` is omitted or set to `""` | Supply a [usable subject](#subjects-in-140) or remove the mapping |
 | A scopes string in the JWT interceptor, `signedTokenTrust`, or a gateway scopes header under a custom name | Split on the space character only | Split on any whitespace; empty parts are dropped. The standard `x-auth-scopes` header still splits on the space character, because Connectum writes it joined by one space and allows a tab inside a scope | None for ordinary scope strings |
 | A mapped `name` that is absent or not a string | The standard `name` claim was read instead | The caller has no name. Without a `name` mapping, `name` is read as before | Map `name` to the claim your tokens carry, or remove the mapping |
 | Gateway: a roles or scopes header that holds a JSON object | Read as a comma list: `{"admin":true}` was the single role `{"admin":true}` | `Unauthenticated: Invalid identity header: <header>: ...` | Have the gateway send an array or a delimited list, and declare its `format` |

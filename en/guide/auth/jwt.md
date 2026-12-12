@@ -90,7 +90,15 @@ A short window has a cost. `cooldownDuration: 0` makes every token with an unkno
 
 ### Errors and Skipped Methods
 
-A token that fails verification (bad signature, wrong issuer or audience, expired, no `exp`) ends the call with `Unauthenticated` and the fixed text `Authentication failed`; the text of the verification error is not sent to the client. A valid token whose subject is missing, an empty string or not a string (a number, a boolean, an object) fails with `JWT missing subject claim`; the subject is `claimsMapping.subject` when it names a string claim, and `sub` otherwise (from 1.4.0 a mapped subject never falls back to `sub`; see [Subject and name](#subject-and-name)). For the generic `createAuthInterceptor`, a `ConnectError` thrown by `verifyCredentials` is the exception: it reaches the client unchanged, so write its text for the client. `verifyCredentials` must also return a complete `AuthContext` (string `subject` and `type`, arrays `roles` and `scopes` of at most 8192 strings and without holes, an object `claims`); `null`, `undefined`, `false`, `{}` or a result with a missing or mistyped field ends the call with `Unauthenticated` and the text `Authentication failed`, with or without `propagateHeaders`, and is never cached.
+A token that fails verification (bad signature, wrong issuer or audience, expired, no `exp`) ends the call with `Unauthenticated` and the fixed text `Authentication failed`. The client never sees the verification error.
+
+In 1.3.0, the interceptor reads the string claim named by `claimsMapping.subject`. If the mapping is absent or the claim is missing or not a string, it reads `sub`. A missing, non-string or empty subject fails with `Unauthenticated: JWT missing subject claim`.
+
+::: warning Requires @connectum/auth 1.4.0
+The interceptor no longer falls back to `sub` when a [subject mapping](#subject-and-name) fails to supply a string. It also rejects a subject that is empty after [control characters are removed](/en/migration/auth-identity#subjects-in-140), whether it came from the mapping or from `sub`.
+:::
+
+For the generic `createAuthInterceptor`, a `ConnectError` thrown by `verifyCredentials` is the exception: it reaches the client unchanged, so write its text for the client. `verifyCredentials` must also return a complete `AuthContext` (string `subject` and `type`, arrays `roles` and `scopes` of at most 8192 strings and without holes, an object `claims`); `null`, `undefined`, `false`, `{}` or a result with a missing or mistyped field ends the call with `Unauthenticated` and the text `Authentication failed`, with or without `propagateHeaders`, and is never cached.
 
 `skipMethods` takes exact methods and `Service/*` patterns. The catch-all `'*'` is refused when the interceptor is created, because it would switch authentication off for every method; to disable the interceptor, do not register it. Any other pattern, such as `Service/Read*`, is refused too: it matches nothing.
 
@@ -145,7 +153,7 @@ const jwtAuth = createJwtAuthInterceptor({
 A `roles` or `scopes` claim is read as a list of strings when it is one of these:
 
 - an array whose entries are all strings;
-- a string, split on any whitespace, with empty parts dropped. A single role string is therefore one role;
+- a string, split on any whitespace, with empty parts dropped. For example, `"admin  editor"` gives `["admin", "editor"]`;
 - absent, or JSON `null`: an empty list.
 
 Any other value is refused. That covers an object, a number, a boolean, and an array that holds a non-string. The call ends with `Unauthenticated`, and the handler does not run:
@@ -160,7 +168,9 @@ Without a `scopes` mapping, the interceptor reads the standard `scope` claim by 
 
 #### Subject and name
 
-A mapped `subject` is the only source of the subject. If the claim is missing, is not a string, or is an empty string, the call ends with `Unauthenticated: JWT missing subject claim`, and the interceptor does not fall back to `sub`. Without a `subject` mapping, `sub` is read. A mapped `name` is the only source of the name too: when the mapped claim is absent or not a string, the caller has no name and the standard `name` claim is not read. A wrong display name does not fail the call. Without a `name` mapping, the standard `name` claim is read.
+When `claimsMapping.subject` is omitted or set to `""`, the interceptor reads `sub`. Otherwise it uses only the mapped value. Either source must supply a string with at least one character left after [control characters are removed](/en/migration/auth-identity#subjects-in-140). A missing or invalid subject ends the call with `Unauthenticated: JWT missing subject claim`.
+
+A mapped `name` is the only source of the name too. When the mapped claim is absent or not a string, the caller has no name and the standard `name` claim is not read. A wrong display name does not fail the call. Without a `name` mapping, the standard `name` claim is read.
 
 #### Creation-time checks
 
