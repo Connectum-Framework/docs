@@ -13,8 +13,8 @@ test('the homepage primary CTA starts learning and its secondary CTA opens the c
     assert.match(home, /class="home-eyebrow">Microservices framework<\/p>/);
     assert.match(home, /id="home-title">Proto is the single source of truth<\/h1>/);
     assert.match(home, /TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun/);
-    assert.match(home, /class="home-button home-button--primary" href="\/en\/guide\/quickstart">Run your first RPC<\/a>/);
-    assert.match(home, /class="home-button home-button--secondary" href="\/en\/guide\/production\/architecture">Explore architecture<\/a>/);
+    assert.ok(home.includes(`class="home-button home-button--primary" :href="withBase('/en/guide/quickstart')">Run your first RPC</a>`));
+    assert.ok(home.includes(`class="home-button home-button--secondary" :href="withBase('/en/guide/production/architecture')">Explore architecture</a>`));
 });
 
 test('all three architecture diagrams stay embedded and their implementations remain byte-identical', () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import type { RequestClient, RequestCredential } from '../../quickstart/additions/requests/variants.ts';
 import { data } from '../../quickstart/showcase.data.ts';
@@ -149,7 +150,7 @@ onMounted(() => {
                         </div>
                         <details v-if="step.id === 'inspect'">
                             <summary>Inspect the generated OpenAPI document</summary>
-                            <p>The pinned Buf plugin generates the schema. A separate overlay reads the method’s auth options and adds Bearer security. Follow the <a href="/en/guide/openapi">OpenAPI workflow</a> to set this up in your service.</p>
+                            <p>The pinned Buf plugin generates the schema. A separate overlay reads the method’s auth options and adds Bearer security. Follow the <a :href="withBase('/en/guide/openapi')">OpenAPI workflow</a> to set this up in your service.</p>
                             <div class="quickstart-code" v-html="data.openapi" />
                         </details>
                     </div>

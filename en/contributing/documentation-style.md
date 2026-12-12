@@ -694,7 +694,15 @@ site metadata.
 
 For every release line:
 
-1. Update the documented release line when the portal begins targeting that line.
+1. Before merging documentation for the next minor, record the full commit
+   of the last verified documentation on the old line. Keep that release in
+   `releases`, set its `docsRevision` to this commit and change its `base`
+   to `/v/<major>.<minor>/`. Preserve its framework revision. For a patch
+   within a minor, update the current entry without creating another archive.
+   The first entry always uses `base: "/"`, no `docsRevision`, and the same
+   `version` as `documentedVersion`. Set `frameworkRevision` to the full commit
+   of the published release tag. Keep drafts in the separate preview build
+   described in the [build instructions](https://github.com/Connectum-Framework/docs#documentation-releases).
 2. Regenerate TypeDoc from the targeted framework source; do not hand-edit output.
 3. Add focused migration instructions for required user action.
 4. Review Quickstart, Runtime Compatibility, package hubs, and representative
@@ -702,3 +710,9 @@ For every release line:
 5. Run route/link/module/variant checks and the production build.
 6. Verify search, sitemap, LLM outputs, and representative user journeys.
 7. Review desktop/mobile light/dark screenshots before deployment.
+8. Check the switch in both directions. Open a shared link with runtime and
+   package manager parameters, then try a missing page and a missing heading.
+   Follow a source link and check the declaration in the recorded commit.
+   A failed archive check stops the whole deployment. To roll back a published
+   site, revert the release documentation and registry changes together and
+   rerun the full build from the last verified set of revisions.

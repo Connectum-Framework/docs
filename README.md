@@ -41,8 +41,44 @@ pnpm docs:preview
 
 Run these commands from the repository root after installing dependencies.
 `docs:validate` checks authored pages and links. After a successful build,
-`docs:validate:built` checks the generated routes, search index, sitemap, and LLM
+`docs:validate:built` checks the generated page map, links, sitemap, and LLM
 outputs. Open the preview URL printed by VitePress and stop it with Ctrl+C.
+
+### Documentation releases
+
+`pnpm docs:build` assembles the current site and every registered archive in
+`.vitepress/dist`. The current release uses the root URL. Each older minor
+line has a stable prefix such as `/v/1.3/`. Follow the
+[release checklist](en/contributing/documentation-style.md#documented-version-and-release-checklist)
+before merging a new line. Use full history for both repositories. Set
+`CONNECTUM_FRAMEWORK_ROOT` to the framework checkout to check release tags and
+TypeDoc source lines as CI does. Without it the local build only pins links.
+
+To try a draft, use a checkout whose HEAD is the approved current line. Fetch
+the draft into the same repository and the matching framework commit into the
+framework checkout. Set `DRAFT_LINE` to the proposed minor line (for example
+`1.4.x`), `DOCS_SHA` and `FRAMEWORK_SHA` to their full commit hashes.
+
+```bash
+CONNECTUM_FRAMEWORK_ROOT=../connectum pnpm docs:build:preview "$DRAFT_LINE" "$DOCS_SHA" "$FRAMEWORK_SHA"
+node scripts/validate-anchors.mjs --preview
+pnpm docs:preview --drafts --port 4186
+```
+
+This builds the draft at the root and the current HEAD under its archive
+prefix. The preview lives in `.vitepress/preview-dist`. The Pages workflow
+uploads only `.vitepress/dist`. Stop the server after testing.
+
+Run the browser checks from a second terminal with `PLAYWRIGHT_MODULE` pointing
+to a local Playwright module with Chromium installed. Use the actual preview URL.
+
+```bash
+node scripts/check-releases-browser.mjs --preview --url http://127.0.0.1:4186
+```
+
+Omit `--preview` when testing the public build. The browser check exercises
+the search UI. A matching entry in VitePress's page map alone does not
+establish that a reader can find the symbol.
 
 Navigation and compatibility routes have their own checks:
 
@@ -115,7 +151,7 @@ is not part of CI.
 ```
 docs/
 ├── .vitepress/          # VitePress configuration
-│   ├── config.ts        # Main config with i18n
+│   ├── config.ts        # Site configuration
 │   └── config/          # Config modules (en, shared)
 ├── en/                  # English documentation (primary)
 │   ├── index.md         # Landing page

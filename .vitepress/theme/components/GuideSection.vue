@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { computed } from 'vue';
 import { guideSections } from '../../guide/navigation.ts';
 
@@ -15,9 +16,13 @@ const current = computed(() => {
     <nav class="guide-section-index" :aria-label="`${current.text} topics`">
         <ul>
             <li v-for="item in current.items" :key="item.link">
-                <a :href="item.link">{{ item.text }}</a>
+                <a v-if="item.link" :href="withBase(item.link)">{{ item.text }}</a>
+                <span v-else>{{ item.text }}</span>
                 <ul v-if="item.items">
-                    <li v-for="child in item.items" :key="child.link"><a :href="child.link">{{ child.text }}</a></li>
+                    <li v-for="child in item.items" :key="child.link">
+                        <a v-if="child.link" :href="withBase(child.link)">{{ child.text }}</a>
+                        <span v-else>{{ child.text }}</span>
+                    </li>
                 </ul>
             </li>
         </ul>

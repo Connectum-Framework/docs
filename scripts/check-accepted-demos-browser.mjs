@@ -133,9 +133,9 @@ try {
                 assert.equal(await hero.getByRole('heading', { level: 1 }).innerText(), 'Proto is the single source of truth');
                 assert.equal(
                     await hero.locator('.home-hero__lead').innerText(),
-                    'Connectum provides a TypeScript service runtime for proto contracts, request middleware, security, observability, and operations.',
+                    'Connectum is a TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun. Define your API in Protobuf and reuse server startup, shutdown and middleware wiring across services.',
                 );
-                assert.ok(await hero.getByRole('link', { name: 'Get started', exact: true }).isVisible());
+                assert.ok(await hero.getByRole('link', { name: 'Run your first RPC', exact: true }).isVisible());
                 assert.ok(await hero.getByRole('link', { name: 'Explore architecture', exact: true }).isVisible());
                 const dimensions = await page.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth }));
                 assert.ok(dimensions.document <= width + 1, JSON.stringify(dimensions));
