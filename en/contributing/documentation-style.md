@@ -68,6 +68,13 @@ in-process tests do not establish network or TLS behavior.
 
 ## Overview-first Guides
 
+Run `node scripts/update-guide-preservation.mjs` with the full Git history
+available. It compares each preserved page with the reviewed release commit,
+applying the approved wording edits and normalizing navigation before writing
+the fixtures. Run it again to check that the fixtures stay unchanged.
+Use `--release-baseline <full-commit-SHA>` only to select another reviewed
+release. Run `pnpm guide:test` after updating the fixtures.
+
 The first page of each Guide sidebar topic teaches one idea before asking the
 reader to configure it. Keep its opening understandable without following an
 API reference, expanding a disclosure or watching an animation.
