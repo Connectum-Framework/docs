@@ -127,18 +127,20 @@ Both `ack()` and `nack()` are idempotent -- calling either multiple times after 
 
 ### Shutdown Drain {#shutdown-drain}
 
+See [Production hardening](../production/hardening#measure-shutdown-under-load) for a shutdown exercise.
+
 A bus that was started with a shutdown signal (`createServer({ eventBus })` passes
 the server's) closes its subscriptions as soon as that signal aborts, before
 `stop()` runs: a delivery that arrives afterwards is returned to the broker, not
-handled, and handlers already running are left alone (since 1.3.0, see
+handled. Running handlers see cancellation through their signal and can
+finish cooperatively (since 1.3.0, see
 [the migration note](/en/migration/events-reception-on-shutdown)).
 
-`eventBus.stop()` closes every subscription, so no new events are delivered,
-and drains outstanding work at the same time. It disconnects the adapter once
-both have finished. Closing a subscription on the Redis, Kafka, and NATS
-adapters waits for the handler that is running, so the handler drain does not
-wait for the close: `drainTimeout` aborts a stuck handler, and that is what lets
-the close finish. Three budgets control the drain:
+`eventBus.stop()` stops intake and begins unsubscribing while handlers drain.
+Late deliveries are nacked with requeue requested. A subscription may need a
+running handler to return before it closes. Cancellation can therefore fire
+while unsubscribe is pending. The first signal to fire (handler timeout, server
+shutdown or drain) determines the reason seen by the handler.
 
 | Option | Default | Waits for | When the budget runs out |
 |---|---|---|---|
@@ -147,11 +149,23 @@ the close finish. Three budgets control the drain:
 | `drainPublishTimeout` | Off | `publish()` calls that were already pending when `stop()` began | Nothing is aborted; the bus stops waiting and disconnects the adapter. The bus does not settle an unfinished `publish()` itself: the caller's promise settles later or stays pending, as the adapter decides |
 
 Without `drainAbortGrace`, one handler that ignores its abort signal holds
-`stop()` forever. There is no default number because the time handlers need after
-an abort has not been measured; choose one from what your handlers do, and compare
-the total with your orchestrator's grace period: `shutdown.timeout` (transport
-phase) + `drainTimeout` + `drainAbortGrace`. The handler drain and the publish
-drain run at the same time, so the longer of them counts, not their sum.
+`stop()` forever. With a finite grace, `drainTimeout + drainAbortGrace`
+limits the handler wait. Ordinary publishes drain concurrently. The bus waits
+for unsubscribe to settle unless it abandoned handlers. In either case it
+awaits the adapter's own disconnect, which can still depend on running work.
+Measure end-to-end shutdown under load, including startup races and other
+server hooks, before setting your orchestrator's grace period.
+
+::: info Requires @connectum/events 1.4.0
+Pass `onStopped` to `createEventBus` or `createBroadcastSubscribers`. Each bus
+reports `{ durationMs, abandonedHandlers, abandonedPublishes }` once after
+successful disconnect. Timing starts when the bus enters shutdown, after any
+wait for startup. Counts match the earlier `abandoned` event or are zero.
+Relays count separately from ordinary publishes, which require a positive
+`drainPublishTimeout`. Concurrent callers share the report. An idle bus that
+never started produces none. A failed disconnect rejects `stop()` without a report.
+Return promptly. Callback errors are ignored and promises are not awaited.
+:::
 
 `observer` receives what happened to work during the shutdown, and a dead-letter
 publish that failed at any time. It is called synchronously by the code that

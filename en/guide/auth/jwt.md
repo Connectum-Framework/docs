@@ -11,6 +11,14 @@ outline: deep
 
 ## JWKS (Recommended for Production)
 
+::: info Requires @connectum/auth 1.4.0
+Set `requireIssuerAndAudience: true` alongside `algorithms: ['RS256']` for the
+RS256 provider below. The interceptor checks both expectations at creation
+and copies the lists. Missing values, empty strings, empty arrays and arrays
+with missing entries throw a `TypeError`. By default each omitted expectation
+skips that check and an empty list matches no token.
+:::
+
 JWKS (JSON Web Key Set) is the recommended approach. The interceptor fetches and caches signing keys from the identity provider automatically:
 
 ```typescript

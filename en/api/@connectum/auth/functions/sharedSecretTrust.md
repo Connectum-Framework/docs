@@ -2,9 +2,9 @@
 
 # Function: sharedSecretTrust()
 
-> **sharedSecretTrust**(`options`): [`InternalTrustSource`](../type-aliases/InternalTrustSource.md)
+> **sharedSecretTrust**(`options`): [`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:418](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L418)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:409](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L409)
 
 Trust source that constant-time compares a single shared secret (ADR-029
 option (c)).
@@ -26,6 +26,6 @@ The shared secret, header name, and the granted identity.
 
 ## Returns
 
-[`InternalTrustSource`](../type-aliases/InternalTrustSource.md)
+[`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-An [InternalTrustSource](../type-aliases/InternalTrustSource.md).
+An [InternalTrustSource](../interfaces/InternalTrustSource.md).

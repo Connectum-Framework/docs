@@ -4,7 +4,7 @@
 
 > **createCircuitBreakerInterceptor**(`options?`): `Interceptor`
 
-Defined in: [circuit-breaker.ts:107](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/circuit-breaker.ts#L107)
+Defined in: [circuit-breaker.ts:108](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/circuit-breaker.ts#L108)
 
 Create circuit breaker interceptor
 
@@ -28,9 +28,10 @@ caller from a sick upstream and gives that upstream room to recover. On a
 server's inbound stack it degenerates into error-rate load shedding —
 prefer timeout + bulkhead for inbound protection.
 
-Every call creates one breaker, and that single breaker counts the failures of
-every request it covers (streaming calls are skipped by default) that passes
-through the returned interceptor, whatever the service or method. Calls to different upstreams need one interceptor each.
+The default is one shared breaker. Set `keyBy` to `"service"` or `"method"`
+to keep independent state per protobuf service or service/method pair.
+Use a fixed set of descriptors: entries persist for the interceptor's lifetime.
+Use separate interceptors for different addresses of the same service.
 
 `threshold` must be an integer of at least 1 and `halfOpenAfter` an integer from
 0 to 2147483647 milliseconds; anything else throws at construction (`TypeError`

@@ -2,7 +2,7 @@
 
 # Interface: ClientGatewayInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:703](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L703)
+Defined in: [packages/auth/src/types.ts:757](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L757)
 
 Client-side gateway service-to-service auth interceptor options.
 
@@ -16,7 +16,7 @@ Client-side gateway service-to-service auth interceptor options.
 
 > `readonly` `optional` **roles?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:721](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L721)
+Defined in: [packages/auth/src/types.ts:775](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L775)
 
 Optional roles to propagate (JSON-encoded in header). Creating the interceptor throws if this
 is not an array of at most 8192 strings without holes whose JSON form fits the roles header
@@ -29,7 +29,7 @@ The roles are checked again on each call, so a change made after creation is ref
 
 > `readonly` **secret**: `string`
 
-Defined in: [packages/auth/src/types.ts:709](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L709)
+Defined in: [packages/auth/src/types.ts:763](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L763)
 
 Shared secret for gateway trust verification. Creating the interceptor throws if it is empty,
 contains NUL, CR, LF or a character above U+00FF, or starts or ends with a space or tab (the
@@ -41,7 +41,7 @@ platform removes that whitespace from a header value, so the secret would never 
 
 > `readonly` **subject**: `string`
 
-Defined in: [packages/auth/src/types.ts:714](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L714)
+Defined in: [packages/auth/src/types.ts:768](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L768)
 
 Authenticated subject identifier (e.g., service name). Creating the interceptor throws if it
 is empty, over 512 characters, or contains NUL, CR, LF or a lone surrogate (the header writer decides).

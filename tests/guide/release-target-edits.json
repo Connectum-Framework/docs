@@ -1,5 +1,19 @@
 [
   {
+    "detail": "/en/guide/events/concepts",
+    "baselineSha256": "4b53cb12d750153ec4c56cc49dc978943b56390e1b97cf3318bb4467f3981e83",
+    "replacements": [
+      {
+        "before": "A bus that was started with a shutdown signal (`createServer({ eventBus })` passes\nthe server's) closes its subscriptions as soon as that signal aborts, before\n`stop()` runs: a delivery that arrives afterwards is returned to the broker, not\nhandled, and handlers already running are left alone (since 1.3.0, see\n[the migration note](/en/migration/events-reception-on-shutdown)).\n\n`eventBus.stop()` closes every subscription, so no new events are delivered,\nand drains outstanding work at the same time. It disconnects the adapter once\nboth have finished. Closing a subscription on the Redis, Kafka, and NATS\nadapters waits for the handler that is running, so the handler drain does not\nwait for the close: `drainTimeout` aborts a stuck handler, and that is what lets\nthe close finish. Three budgets control the drain:",
+        "after": "See [Production hardening](../production/hardening#measure-shutdown-under-load) for a shutdown exercise.\n\nA bus that was started with a shutdown signal (`createServer({ eventBus })` passes\nthe server's) closes its subscriptions as soon as that signal aborts, before\n`stop()` runs: a delivery that arrives afterwards is returned to the broker, not\nhandled. Running handlers see cancellation through their signal and can\nfinish cooperatively (since 1.3.0, see\n[the migration note](/en/migration/events-reception-on-shutdown)).\n\n`eventBus.stop()` stops intake and begins unsubscribing while handlers drain.\nLate deliveries are nacked with requeue requested. A subscription may need a\nrunning handler to return before it closes. Cancellation can therefore fire\nwhile unsubscribe is pending. The first signal to fire (handler timeout, server\nshutdown or drain) determines the reason seen by the handler."
+      },
+      {
+        "before": "Without `drainAbortGrace`, one handler that ignores its abort signal holds\n`stop()` forever. There is no default number because the time handlers need after\nan abort has not been measured; choose one from what your handlers do, and compare\nthe total with your orchestrator's grace period: `shutdown.timeout` (transport\nphase) + `drainTimeout` + `drainAbortGrace`. The handler drain and the publish\ndrain run at the same time, so the longer of them counts, not their sum.",
+        "after": "Without `drainAbortGrace`, one handler that ignores its abort signal holds\n`stop()` forever. With a finite grace, `drainTimeout + drainAbortGrace`\nlimits the handler wait. Ordinary publishes drain concurrently. The bus waits\nfor unsubscribe to settle unless it abandoned handlers. In either case it\nawaits the adapter's own disconnect, which can still depend on running work.\nMeasure end-to-end shutdown under load, including startup races and other\nserver hooks, before setting your orchestrator's grace period.\n\n::: info Requires @connectum/events 1.4.0\nPass `onStopped` to `createEventBus` or `createBroadcastSubscribers`. Each bus\nreports `{ durationMs, abandonedHandlers, abandonedPublishes }` once after\nsuccessful disconnect. Timing starts when the bus enters shutdown, after any\nwait for startup. Counts match the earlier `abandoned` event or are zero.\nRelays count separately from ordinary publishes, which require a positive\n`drainPublishTimeout`. Concurrent callers share the report. An idle bus that\nnever started produces none. A failed disconnect rejects `stop()` without a report.\nReturn promptly. Callback errors are ignored and promises are not awaited.\n:::"
+      }
+    ]
+  },
+  {
     "detail": "/en/guide/scaffolding-commands",
     "baselineSha256": "2f01f389cc3a276f4b02302bdefb854de84c6b84e9704289f332b0aad14dcd04",
     "replacements": [

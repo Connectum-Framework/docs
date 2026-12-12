@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="hardening-flow" viewBox="0 0 616 256" role="img" aria-labelledby="hardening-title hardening-desc">
+  <title id="hardening-title">Two methods, two circuit breakers</title>
+  <desc id="hardening-desc">The worker's next AddCharge call stops at its open breaker. RefundCharge has a separate closed breaker and can reach billing.</desc>
+  <defs>
+    <style>
+      .hardening-flow { --hf-fg:#3c3c43; --hf-bg:#f7f8fa; --hf-line:#6078aa; --hf-accent:#3153a0; --hf-tint:#eaf0ff; font:16px Inter,system-ui,sans-serif; }
+      .dark .hardening-flow { --hf-fg:#dfdfd6; --hf-bg:#202127; --hf-line:#7f9cd4; --hf-accent:#b9cdff; --hf-tint:#202b43; }
+      .hardening-flow text { fill:var(--hf-fg); text-anchor:middle }
+      .hardening-flow .hf-key { font-weight:600; fill:var(--hf-accent) }
+      .hardening-flow .hf-node { fill:var(--hf-bg); stroke:var(--hf-line); stroke-width:1.5 }
+      .hardening-flow .hf-wire { fill:none; stroke:var(--hf-accent); stroke-width:2 }
+    </style>
+    <marker id="hardening-tip" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="var(--hf-accent)"/>
+    </marker>
+  </defs>
+  <g class="hf-wire" marker-end="url(#hardening-tip)">
+    <path d="M128 128H160V64H192"/>
+    <path d="M128 128H160V192H192"/>
+    <path d="M416 192H488"/>
+  </g>
+  <g class="hf-wire">
+    <path d="M416 64H456" stroke-dasharray="5 5"/>
+    <path d="M456 52V76" stroke-width="4"/>
+  </g>
+  <g class="hf-node">
+    <rect x="8" y="96" width="120" height="64" rx="12"/>
+    <rect x="192" y="16" width="224" height="96" rx="12" stroke-dasharray="6 4"/>
+    <rect x="192" y="144" width="224" height="96" rx="12" fill="var(--hf-tint)"/>
+    <rect x="488" y="160" width="120" height="64" rx="12"/>
+  </g>
+  <g>
+    <text x="68" y="134" font-weight="600">Worker</text>
+    <text class="hf-key" x="304" y="56">AddCharge</text>
+    <text x="304" y="84">Breaker open</text>
+    <text x="548" y="70">No RPC</text>
+    <text class="hf-key" x="304" y="184">RefundCharge</text>
+    <text x="304" y="212">Breaker closed</text>
+    <text x="548" y="198" font-weight="600">Billing</text>
+  </g>
+</svg>

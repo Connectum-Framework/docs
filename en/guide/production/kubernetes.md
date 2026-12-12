@@ -32,6 +32,8 @@ workload, not by copying the example's replica counts.
 
 ## Go deeper
 
+- [Measure shutdown under load](./hardening#measure-shutdown-under-load)
+
 - [Apply the full deployment recipe and inspect its manifests](/en/guide/production/kubernetes-configuration).
 - [Connect readiness, liveness and termination](/en/guide/health-checks/kubernetes).
 - [Choose the listener and upstream protocol](/en/guide/production/transport-matrix).

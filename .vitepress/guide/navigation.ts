@@ -205,6 +205,7 @@ export const guideSections: GuideSection[] = [
         text: 'Deploy',
         link: '/en/guide/deploy',
         items: [
+            { text: 'Production hardening', link: '/en/guide/production/hardening' },
             {
                 text: 'Docker',
                 link: '/en/guide/production/docker',

@@ -12,7 +12,7 @@ Circuit breaker interceptor options
 
 > `optional` **failurePredicate?**: (`error`, `defaultPredicate`) => `boolean`
 
-Defined in: [types.ts:246](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L246)
+Defined in: [types.ts:248](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L248)
 
 Decides whether an error counts as a circuit failure.
 
@@ -65,7 +65,7 @@ non-ConnectError values count as failures)
 
 > `optional` **halfOpenAfter?**: `number`
 
-Defined in: [types.ts:210](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L210)
+Defined in: [types.ts:212](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L212)
 
 Time in milliseconds to wait before attempting to close circuit.
 Integer from 0 to 2147483647 (the platform timer ceiling).
@@ -78,11 +78,21 @@ Integer from 0 to 2147483647 (the platform timer ceiling).
 
 ***
 
+### keyBy?
+
+> `optional` **keyBy?**: `"service"` \| `"method"`
+
+Defined in: [types.ts:200](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L200)
+
+Isolate by protobuf service or service/method. Omit for one shared breaker. Use separate instances per endpoint.
+
+***
+
 ### skipStreaming?
 
 > `optional` **skipStreaming?**: `boolean`
 
-Defined in: [types.ts:216](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L216)
+Defined in: [types.ts:218](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L218)
 
 Skip circuit breaker for streaming calls
 
@@ -98,7 +108,7 @@ true
 
 > `optional` **threshold?**: `number`
 
-Defined in: [types.ts:203](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L203)
+Defined in: [types.ts:205](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L205)
 
 Number of consecutive failures before opening circuit. Integer of at least 1.
 

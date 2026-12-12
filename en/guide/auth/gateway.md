@@ -106,6 +106,9 @@ The factory checks its required options when it is created and throws a `TypeErr
 
 ## Header Stripping
 
+Keep gateway headers distinct from [internal service credentials](./proto-authz).
+Strip client-supplied identity at ingress before attaching verified identity.
+
 On an admitted request, the interceptor reads the identity from the mapped headers,
 then deletes the mapped headers, the trust header, any additional `stripHeaders`,
 and every standard `x-auth-*` identity header (`x-auth-subject`, `x-auth-type`,

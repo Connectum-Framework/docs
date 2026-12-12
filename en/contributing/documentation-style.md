@@ -337,6 +337,10 @@ the `dist` of every package as it is and does not build, so run `pnpm build` fir
 any source edit; otherwise it checks the examples against stale output. Both commands are
 listed in [CLI Commands](/en/contributing/cli-commands).
 
+After regenerating the API, run `pnpm docs:routes` and `pnpm docs:routes:check`
+in the documentation repository. TypeDoc replaces the output directory, including
+compatibility pages for API entries that moved between categories.
+
 ## Canonical ownership
 
 ### Target release

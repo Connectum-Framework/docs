@@ -2,9 +2,9 @@
 
 # Function: signedTokenTrust()
 
-> **signedTokenTrust**(`options`): [`InternalTrustSource`](../type-aliases/InternalTrustSource.md)
+> **signedTokenTrust**(`options`): [`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:285](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L285)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:255](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L255)
 
 Trust source that verifies a per-service signed JWT via issuer-bound JWKS
 (ADR-029 option (b) — non-mesh per-service containment, NOT a shared secret).
@@ -25,7 +25,9 @@ against a shared keyset. This per-issuer binding prevents that forge.
 
 **Identity.** The resulting `subject` is the verified `iss`. `sub` and `scope` are read
 only through an explicit `claimsMapping` (`subject`, `scopes`); a mapped subject that is
-absent or not a string rejects the call. Roles come from `claimsMapping.roles` only.
+absent or not a string rejects the call. Roles come from `claimsMapping.roles` only. A mapped
+roles or scopes claim that is present in a shape the mapping cannot read (an object, a number, an
+array holding a non-string) also rejects the call; an absent one gives an empty list.
 
 The framework ships only the verification primitive; key issuance/rotation/
 JWKS publication belong to the deployment (SPIRE / the IdP / the mesh).
@@ -40,6 +42,6 @@ Per-issuer JWKS configuration and the token header name.
 
 ## Returns
 
-[`InternalTrustSource`](../type-aliases/InternalTrustSource.md)
+[`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-An [InternalTrustSource](../type-aliases/InternalTrustSource.md).
+An [InternalTrustSource](../interfaces/InternalTrustSource.md).

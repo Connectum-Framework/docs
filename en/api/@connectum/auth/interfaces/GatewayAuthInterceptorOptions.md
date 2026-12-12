@@ -2,7 +2,7 @@
 
 # Interface: GatewayAuthInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:405](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L405)
+Defined in: [packages/auth/src/types.ts:457](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L457)
 
 Gateway auth interceptor options.
 
@@ -15,7 +15,7 @@ Extracts auth context from gateway-injected headers.
 
 > `readonly` `optional` **defaultType?**: `string`
 
-Defined in: [packages/auth/src/types.ts:448](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L448)
+Defined in: [packages/auth/src/types.ts:500](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L500)
 
 Credential type used when the gateway sends no type header.
 A value containing NUL, CR or LF throws when the interceptor is created. With `propagateHeaders`
@@ -34,7 +34,7 @@ too, because the value is written into `x-auth-type`; with it off they are accep
 
 > `readonly` **headerMapping**: [`GatewayHeaderMapping`](GatewayHeaderMapping.md)
 
-Defined in: [packages/auth/src/types.ts:407](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L407)
+Defined in: [packages/auth/src/types.ts:459](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L459)
 
 Mapping from AuthContext fields to gateway header names
 
@@ -44,7 +44,7 @@ Mapping from AuthContext fields to gateway header names
 
 > `readonly` `optional` **propagateHeaders?**: `boolean`
 
-Defined in: [packages/auth/src/types.ts:440](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L440)
+Defined in: [packages/auth/src/types.ts:492](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L492)
 
 Propagate auth context as headers for downstream services.
 An identity containing NUL, CR or LF is rejected with `Unauthenticated` while this is on. Text above U+00FF is written as `utf-8''` plus percent-encoded UTF-8 (with `x-auth-encoding: percent-utf8`) and read back by the receiver. An identity that does not fit its header (subject over 512 characters, type over 128, name over 256, serialized roles, scopes or claims over 8192) is rejected too, never cut or left out.
@@ -55,7 +55,7 @@ An identity containing NUL, CR or LF is rejected with `Unauthenticated` while th
 
 > `readonly` `optional` **skipMethods?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:435](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L435)
+Defined in: [packages/auth/src/types.ts:487](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L487)
 
 Methods to skip authentication for. The catch-all `"*"` is refused (creation throws).
 
@@ -65,7 +65,7 @@ Methods to skip authentication for. The catch-all `"*"` is refused (creation thr
 
 > `readonly` `optional` **stripHeaders?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:433](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L433)
+Defined in: [packages/auth/src/types.ts:485](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L485)
 
 Headers to strip from the request after extraction (prevent spoofing)
 
@@ -75,7 +75,7 @@ Headers to strip from the request after extraction (prevent spoofing)
 
 > `readonly` **trustSource**: `object`
 
-Defined in: [packages/auth/src/types.ts:409](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L409)
+Defined in: [packages/auth/src/types.ts:461](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L461)
 
 Trust verification: check that request came from a trusted gateway
 
