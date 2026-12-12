@@ -22,6 +22,7 @@ amendment rules are in the [documentation style guide](/en/contributing/document
 | # | Title | Date | Summary |
 |---|-------|------|---------|
 | 031 | [Pluggable Server Transports](/en/contributing/adr/031-pluggable-server-transports) | 2026-12-12 | Transport packages, TCP multiplexing and independent endpoints for HTTP/3 |
+| 032 | [Transport Packages](/en/contributing/adr/032-transport-packages) | 2026-12-12 | Separate TCP, HTTP and Cap’n Proto adapters while preserving existing applications |
 
 ## Accepted ADRs
 

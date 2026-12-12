@@ -22,7 +22,7 @@ Cap’n Proto clients can invoke methods on a remote object before the call that
 
 ### Experimental evidence
 
-The [HAProxy example](https://github.com/Connectum-Framework/examples/pull/101) routed traffic to separate processes. The [in-process experiment](https://github.com/Connectum-Framework/connectum/pull/737) then served Connect over HTTP/1.1 and h2c, gRPC, gRPC-Web and native Cap’n Proto RPC through one loopback TCP port. Both Node.js 26.14.0 and Bun 1.4.5 passed the five [lab tests](https://github.com/Connectum-Framework/connectum/blob/08d10eea2ebb0afa51341eb9e4337e7a13ce9bdc/tests/protocols/lab.test.ts). The unmodified C++ 1.1.0 client passed literal evaluation, arithmetic, pipelining, function definitions and callbacks.
+The [original HAProxy example](https://github.com/Connectum-Framework/examples/tree/390f020365e99efa73a8c4e49d535adc9462fdaa/with-haproxy-capnp) routed traffic to separate processes. The [in-process experiment](https://github.com/Connectum-Framework/connectum/pull/737) then served Connect over HTTP/1.1 and h2c, gRPC, gRPC-Web and native Cap’n Proto RPC through one loopback TCP port. Both Node.js 26.14.0 and Bun 1.4.5 passed the five [lab tests](https://github.com/Connectum-Framework/connectum/blob/08d10eea2ebb0afa51341eb9e4337e7a13ce9bdc/tests/protocols/lab.test.ts). The unmodified C++ 1.1.0 client passed literal evaluation, arithmetic, pipelining, function definitions and callbacks. The [standalone example](https://github.com/Connectum-Framework/examples/pull/101) now uses the same approach on published Connectum 1.3.0.
 
 Two findings shape this proposal.
 
@@ -34,6 +34,8 @@ Two findings shape this proposal.
 We propose **one lifecycle per server and one owner per network binding**. A server can run a single endpoint or coordinate several. A multiplexer chooses a handler only where several handlers share a binding. The existing `protocols` option continues to register router extensions.
 
 ### Package boundaries
+
+[ADR-032](./032-transport-packages.md) describes the dependency direction, ownership during handoff and migration checks.
 
 Today [TransportManager](https://github.com/Connectum-Framework/connectum/blob/08d10eea2ebb0afa51341eb9e4337e7a13ce9bdc/packages/core/src/TransportManager.ts#L87-L145) creates the Node HTTP server. [buildRoutes](https://github.com/Connectum-Framework/connectum/blob/08d10eea2ebb0afa51341eb9e4337e7a13ce9bdc/packages/core/src/buildRoutes.ts#L203-L232) calls `connectNodeAdapter` from `@connectrpc/connect-node` to build its request handler. These responsibilities can evolve independently.
 
