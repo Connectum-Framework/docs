@@ -107,6 +107,10 @@ The `AuthContext` object contains the following fields:
 | `type` | `string` | Credential type chosen by the verifier; not a closed enumeration |
 | `expiresAt` | `Date \| undefined` | Credential expiration time, when available |
 
+::: warning Requires @connectum/auth 1.4.0
+A subject that is empty after [control characters are removed](/en/migration/auth-identity#subjects-in-140) does not identify a caller.
+:::
+
 ## Cross-Service Propagation
 
 Enable the authentication interceptor's `propagateHeaders` to write the verified
