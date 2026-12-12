@@ -124,7 +124,9 @@ A function that reads headers would see values that the interceptor neither stri
 
 #### When a JSON object fails {#a-json-object-now-fails}
 
-Before 1.4.0 a roles header containing `{"admin":true}` gave the caller one literal role, `{"admin":true}`. From 1.4.0, `list` still gives that result. In `auto` mode a JSON object in a roles or custom scopes header ends the call with `Unauthenticated: Invalid identity header: <header>: ...`. A custom scopes header containing a JSON array of strings now yields those scopes in `auto` mode. Previously the array text was one scope.
+Before 1.4.0 a roles header containing `{"admin":true}` gave the caller one literal role, `{"admin":true}`. From 1.4.0, `list` still gives that result. In `auto` mode a JSON object in a roles or custom scopes header ends the call with `Unauthenticated: Invalid identity header: <header>: ...`.
+
+In 1.3.0, a custom scopes header split on spaces. `["read","write"]` stayed one literal scope, but `["read", "write"]` produced two fragments, `["read",` and `"write"]`. In 1.4.0, `auto` parses either array in a custom scopes header as the two scopes `read` and `write`.
 
 The standard `x-auth-scopes` header is exempt under `auto`. Connectum writes it with the scopes joined by one space, and a scope may be any text without a space, so `{"admin":true}` or `["admin"]` there is a granted scope and not a JSON value. It stays one scope and the call is not refused. A `json` or `base64-json` format declared for that header still parses JSON.
 

@@ -165,7 +165,7 @@ You need to act if any of these is true:
 | A scopes string in the JWT interceptor, `signedTokenTrust`, or a gateway scopes header under a custom name | Split on the space character only | Split on any whitespace; empty parts are dropped. The standard `x-auth-scopes` header still splits on the space character, because Connectum writes it joined by one space and allows a tab inside a scope | None for ordinary scope strings |
 | A mapped `name` that is absent or not a string | The standard `name` claim was read instead | The caller has no name. Without a `name` mapping, `name` is read as before | Map `name` to the claim your tokens carry, or remove the mapping |
 | Gateway: a roles or custom scopes header contains a JSON object | Treated as delimited text | `auto` rejects the object with `Unauthenticated`. Standard `x-auth-scopes` in `auto` and every `list` header still read delimited text | Prefer `json` or `base64-json` when the gateway sends encoded arrays. Use `list` only for delimited text |
-| Gateway: a scopes header under a custom name that holds a JSON array of strings | One scope of that text | The array, as for roles. The standard `x-auth-scopes` header is not read as JSON under `auto`: a scope that looks like JSON stays one scope, and an object there is not refused | None unless a scope really was JSON text |
+| Gateway: a custom scopes header contains a JSON array of strings | Split on spaces, keeping the JSON punctuation. A compact array without spaces stayed one literal scope | `auto` reads the array elements. For standard `x-auth-scopes`, `auto` still splits on spaces without parsing JSON | Compare the [two array spellings](/en/guide/auth/gateway#a-json-object-now-fails) with the scopes your rules require |
 
 The types widen too. The fields of `claimsMapping` change from `string` to `string | readonly string[] | function`, and `headerMapping.roles` and `headerMapping.scopes` from `string` to `string | { header, format }`. Code that reads its own mapping back as a string must narrow the type.
 
@@ -240,7 +240,7 @@ If the claim then holds a string of roles instead of an array, it is read as one
 
 For each provider, test a token intended for your API. Assert the exact roles and scopes the handler receives. Test the mapper you configured. For example, a roles path pointing to `{"admin":true}` fails with `Unauthenticated`, while `claimKeys` at that path yields `["admin"]`. For a custom function, check its documented result.
 
-For each gateway header, verify a valid list and check the response to an object such as `{"admin":true}`.
+For each gateway header mapped to roles or scopes, verify a valid list and check the response to an object such as `{"admin":true}`.
 
 - For `json`, send the object directly. For `base64-json`, encode the object first. Expect `Unauthenticated` in both cases.
 - For `auto`, expect `Unauthenticated` for roles and custom scopes headers. In standard `x-auth-scopes`, expect the object text as one scope.
