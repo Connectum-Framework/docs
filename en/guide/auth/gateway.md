@@ -7,6 +7,12 @@ outline: deep
 
 # Gateway Authentication
 
+::: info Requires @connectum/auth 1.4.0
+The 1.3.0 fallback to comma-separated roles changes for JSON objects. In
+`auto` mode, a roles header containing `{"role":"admin"}` fails authentication.
+The standard `x-auth-scopes` header still splits scopes on spaces without JSON detection.
+:::
+
 `createGatewayAuthInterceptor` reads identity headers from a gateway that has already authenticated the caller. Before accepting those fields, the interceptor checks a configured trust header. It does not verify the end-user token itself.
 
 The interceptor decides in this order:

@@ -7,6 +7,12 @@ outline: deep
 
 # Service Catalog — Configuration and Behavior
 
+::: info Requires @connectum/core 1.4.0
+Only valid timeouts are clamped to the remaining deadline. With 1000 ms
+remaining, `timeoutMs: 2147483648` fails with `Code.InvalidArgument` before
+the call starts. The largest accepted override is 2147483647 ms.
+:::
+
 For a visual introduction, start with
 [how contracts become a catalog](/en/guide/service-communication/service-catalog).
 For local/remote dispatch, use the [resolver illustration](/en/guide/service-communication/resolvers)

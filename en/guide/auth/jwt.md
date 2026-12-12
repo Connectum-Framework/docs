@@ -7,6 +7,12 @@ outline: deep
 
 # JWT Authentication
 
+::: info Requires @connectum/auth 1.4.0
+Check mapped roles before upgrading. In 1.3.0, `["admin", 1]` contributes
+the role `"admin"`. In 1.4.0 the same mapped claim fails authentication
+with `Unauthenticated`. An empty mapping path (`roles: ""`) leaves roles unmapped.
+:::
+
 `createJwtAuthInterceptor` verifies JSON Web Tokens from the `Authorization: Bearer <token>` header. It supports three key resolution strategies: JWKS, HMAC secret, and public key.
 
 ## JWKS (Recommended for Production)

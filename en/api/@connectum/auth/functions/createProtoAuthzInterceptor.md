@@ -4,7 +4,7 @@
 
 > **createProtoAuthzInterceptor**(`options?`): `Interceptor`
 
-Defined in: [packages/auth/src/proto/proto-authz-interceptor.ts:147](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/proto-authz-interceptor.ts#L147)
+Defined in: [packages/auth/src/proto/proto-authz-interceptor.ts:149](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/proto-authz-interceptor.ts#L149)
 
 Create a proto-based authorization interceptor.
 
@@ -26,7 +26,9 @@ Authorization decision flow:
 4.  requires defined, no context   --> throw Unauthenticated
 4b. requires defined, has context  --> satisfiesRequirements? allow : deny
 5.  policy = "allow"              --> allow
-6.  policy = "deny"               --> deny
+6.  policy = "deny"               --> deny, except when resource rules replace an
+                                      inherited service deny. Then continue to step 7.
+                                      An explicit method deny remains final.
 7.  Evaluate programmatic rules   -- unconditional rules work without context
 8.  Fallback: authorize callback  --> requires auth context
 9.  Apply defaultPolicy           --> deny without context = Unauthenticated
