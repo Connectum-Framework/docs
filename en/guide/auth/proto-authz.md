@@ -149,8 +149,15 @@ or internal. Configure the chain and method lists as shown below.
 ### With Fallback Rules
 
 Combine proto options with fallback code-based rules. They run only when the
-resolved proto options make no decision. An inherited service policy counts as
-a proto decision even if a method has no annotation of its own.
+resolved proto options make no decision. An inherited service policy normally
+counts as a proto decision even if a method has no annotation of its own.
+
+::: info Requires @connectum/auth 1.4.0
+When a method declares resource rules, an inherited `default_policy: "deny"`
+leaves the decision to the remaining checks. A fallback rule can still deny
+the call. Even with `defaultPolicy: 'allow'`, the resource checks require an
+authenticated caller. An explicit method `policy: "deny"` remains final.
+:::
 
 ```typescript
 import { createProtoAuthzInterceptor } from '@connectum/auth';
