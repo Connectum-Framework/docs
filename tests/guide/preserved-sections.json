@@ -134,8 +134,8 @@
         "title": "Adding a service by hand"
       }
     ],
-    "navigationSha256": "9242b6ccfb3b6de11d7fe0fde100eb39835f3a601e12e51ba1133790d500e2e1",
-    "navigationBaselineSha256": "be7ebcb2d30a905edf5f5c59c77a9662afd6b416c62ef75e4ce2cb1ae3964973"
+    "navigationSha256": "33291533ec98194c8634f1d02f020fff5a658ccea3b0337f4f56e4adc1d83900",
+    "navigationBaselineSha256": "bd24ffe3d2bd33ad567075d00e43eebdd24996f473e994a4a4ed1f3894c0274a"
   },
   {
     "route": "/en/guide/validation",
