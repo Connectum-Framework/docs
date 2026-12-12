@@ -2,6 +2,7 @@ import { tasklist } from '@mdit/plugin-tasklist';
 import { defineConfig, type HeadConfig } from 'vitepress';
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms';
 import { documentationRedirects, findRedirect } from '../data/redirects.ts';
+import site from '../data/site.json' with { type: 'json' };
 import { pmContainerPlugin } from '../plugins/pmContainer.js';
 import { runtimeContainerPlugin } from '../plugins/runtimeContainer.js';
 import { DEFAULT_PACKAGE_MANAGER, PACKAGE_MANAGER_STORAGE_KEY, PACKAGE_MANAGERS } from '../theme/packageManager.js';
@@ -34,7 +35,12 @@ const restoreRuntimeScript = restoreSelection('runtime', 'runtime', RUNTIME_STOR
 
 const restorePackageManagerScript = restoreSelection('pm', 'pm', PACKAGE_MANAGER_STORAGE_KEY, PACKAGE_MANAGERS, DEFAULT_PACKAGE_MANAGER);
 
+const release = site.releases.find(({ version }) => version === site.documentedVersion);
+if (!release) throw new Error(`Unknown documentation release ${site.documentedVersion}`);
+const { base } = release;
+
 export const sharedConfig = defineConfig({
+    base,
     title: 'Connectum',
     description: 'gRPC and ConnectRPC framework for TypeScript',
     head: [
@@ -65,11 +71,15 @@ export const sharedConfig = defineConfig({
             options: {
                 detailedView: true,
                 locales: {},
+                _render(source, env, md) {
+                    if (env.relativePath === 'en/index.md') return '';
+                    const html = md.render(source, env);
+                    return env.frontmatter?.search === false ? '' : html;
+                },
             },
         },
         footer: {
-            message:
-                '<a href="/en/migration/">Migration</a> · <a href="/en/contributing/">Contributing</a> · <a href="https://github.com/Connectum-Framework/examples">Examples</a> · Released under the Apache License 2.0. · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>',
+            message: `<a href="${base}en/migration/">Migration</a> · <a href="${base}en/contributing/">Contributing</a> · <a href="https://github.com/Connectum-Framework/examples">Examples</a> · Released under the Apache License 2.0. · <a href="${base}llms.txt">llms.txt</a> · <a href="${base}llms-full.txt">llms-full.txt</a>`,
             copyright: 'Copyright <a href="https://highload.zone" target="_blank">Highload.Zone</a>',
         },
     },
@@ -82,12 +92,14 @@ export const sharedConfig = defineConfig({
             md.use(pmContainerPlugin);
         },
     },
-    srcExclude: ['**/api/_media/**', 'README.md'],
+    srcExclude: ['**/api/_media/**', 'README.md', '.tmp/**', '.vitepress/preview-dist/**'],
     ignoreDeadLinks: [/localhost/, /_media/],
     cleanUrls: true,
     sitemap: {
         hostname: 'https://connectum.dev',
-        transformItems: (items) => items.filter((item) => !findRedirect(item.url.startsWith('/') ? item.url : `/${item.url}`)),
+        transformItems: (items) => items
+            .filter(({ url }) => url !== 'en/' && !findRedirect(`/${url}`))
+            .map((item) => ({ ...item, url: base + item.url })),
     },
     transformPageData(page) {
         const redirect = findRedirect(`/${page.relativePath.replace(/\.md$/, '').replace(/\/index$/, '/')}`);
@@ -98,15 +110,16 @@ export const sharedConfig = defineConfig({
         const redirect = findRedirect(route);
         // A compatibility page identifies its destination, just like its canonical link.
         const canonical = existingHead.find(([tag, attributes]) => tag === 'link' && attributes.rel === 'canonical')?.[1].href;
-        const url = new URL(redirect ? redirect.to.split('#')[0] : canonical ?? route, 'https://connectum.dev').href;
+        const home = route === '/' || route === '/en/';
+        const destination = home ? '/' : redirect ? redirect.to.split('#')[0] : route;
+        const url = new URL(canonical ?? base + destination.slice(1), 'https://connectum.dev').href;
         const head: HeadConfig[] = [
             ['meta', { property: 'og:title', content: title }],
             ['meta', { property: 'og:description', content: description }],
             ['meta', { property: 'og:url', content: url }],
         ];
-        if (redirect) {
-            head.push(['link', { rel: 'canonical', href: url }], ['meta', { name: 'robots', content: 'noindex,follow' }]);
-        }
+        if (!canonical && (redirect || home)) head.push(['link', { rel: 'canonical', href: url }]);
+        if (redirect || base !== '/') head.push(['meta', { name: 'robots', content: 'noindex,follow' }]);
         return head;
     },
     vite: {

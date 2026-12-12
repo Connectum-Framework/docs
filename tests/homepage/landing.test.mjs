@@ -10,6 +10,13 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const home = read('.vitepress/theme/components/HomePage.vue');
 
+test('both home routes render one source without changing the address', () => {
+    const home = read('en/index.md');
+    const metadata = home.match(/^---\n[\s\S]*?\n---\n/)[0];
+    assert.equal(read('index.md'), metadata + '\n<!--@include: ./en/index.md-->\n');
+    assert.doesNotMatch(home, /http-equiv:\s*refresh|location\.replace/);
+});
+
 test('the static Greeter example accepts plaintext grpcurl calls and limits request size', () => {
     const example = read('en/index.md');
     assert.match(example, /^\s*allowHTTP1: false,/m);
@@ -56,9 +63,9 @@ test('landing transitions match the task promised by their labels', () => {
         ['Choose a deployment setup', '/en/guide/deploy'],
         ['Find an exact option', '/en/api/'],
     ]);
-    assert.match(home, /href="\/en\/guide\/quickstart-manual">Build a service step by step/);
-    assert.match(home, /href="\/en\/guide\/runtime-compatibility-details#compatibility-matrix">Runtime matrix/);
-    assert.match(home, /href="\/en\/guide\/production\/architecture#extension-seams">Understand module boundaries/);
+    assert.ok(home.includes(`:href="withBase('/en/guide/quickstart-manual')">Build a service step by step`));
+    assert.ok(home.includes(`:href="withBase('/en/guide/runtime-compatibility-details#compatibility-matrix')">Runtime matrix`));
+    assert.ok(home.includes(`:href="withBase('/en/guide/production/architecture#extension-seams')">Understand module boundaries`));
     assert.match(read('.vitepress/homepage/deployment-markup.mjs'), /href="\/en\/guide\/service-communication\/resolver-configuration">Configure remote routes/);
 });
 

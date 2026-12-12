@@ -10,10 +10,10 @@ import { relative, resolve } from 'node:path';
 import process from 'node:process';
 
 const projectRoot = resolve(import.meta.dirname, '..');
-const distRoot = resolve(projectRoot, '.vitepress/dist');
+const distRoot = resolve(projectRoot, '.vitepress', process.argv.includes('--preview') ? 'preview-dist' : 'dist');
 
 if (!existsSync(distRoot)) {
-    console.error('validate-anchors: .vitepress/dist is missing; run `pnpm docs:build` first.');
+    console.error(`validate-anchors: ${distRoot} is missing; build the selected site first.`);
     process.exit(1);
 }
 

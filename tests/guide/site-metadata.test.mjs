@@ -9,7 +9,7 @@ const value = (head, property) => head.filter(([tag, attributes]) => tag === 'me
 test('Open Graph uses the rendered metadata and clean file or directory URLs', async () => {
     for (const [page, url] of [
         ['en/guide/quickstart.md', 'https://connectum.dev/en/guide/quickstart'],
-        ['en/index.md', 'https://connectum.dev/en/'],
+        ['en/index.md', 'https://connectum.dev/'],
         ['en/api/@connectum/core/index.md', 'https://connectum.dev/en/api/@connectum/core/'],
     ]) {
         const head = await metadata(page);
@@ -20,9 +20,13 @@ test('Open Graph uses the rendered metadata and clean file or directory URLs', a
     for (const property of ['og:title', 'og:description', 'og:url']) assert.deepEqual(value(config.site.head, property), []);
 });
 
-test('the language entry page keeps its existing canonical destination in Open Graph', async () => {
-    const head = await metadata('index.md', [['link', { rel: 'canonical', href: 'https://connectum.dev/en/' }]]);
-    assert.deepEqual(value(head, 'og:url'), ['https://connectum.dev/en/']);
+test('both home addresses identify the root document', async () => {
+    for (const page of ['index.md', 'en/index.md']) {
+        const head = await metadata(page);
+        assert.deepEqual(value(head, 'og:url'), ['https://connectum.dev/']);
+        assert.deepEqual(head.filter(([tag, attributes]) => tag === 'link' && attributes.rel === 'canonical')
+            .map(([, attributes]) => attributes.href), ['https://connectum.dev/']);
+    }
 });
 
 test('compatibility metadata identifies the destination and retains canonical and noindex', async () => {

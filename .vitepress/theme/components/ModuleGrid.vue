@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { computed } from 'vue';
 import { type ModuleCategory, moduleCategories, publicModules } from '../../data/modules.ts';
 
@@ -29,12 +30,12 @@ const groups = computed(() =>
             <div class="module-grid">
                 <article v-for="module in group.modules" :key="module.slug" class="module-card">
                     <p class="module-card__eyebrow">{{ module.category }}</p>
-                    <h3><a :href="module.guide">{{ module.name }}</a></h3>
+                    <h3><a :href="withBase(module.guide)">{{ module.name }}</a></h3>
                     <p>{{ module.summary }}</p>
                     <p class="module-card__symbols">{{ module.entryPoints.join(' · ') }}</p>
                     <div class="module-card__links">
-                        <a :href="module.guide">Guide</a>
-                        <a v-if="showApi" :href="module.api">API</a>
+                        <a :href="withBase(module.guide)">Guide</a>
+                        <a v-if="showApi" :href="withBase(module.api)">API</a>
                     </div>
                 </article>
             </div>

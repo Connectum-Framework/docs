@@ -8,17 +8,20 @@ function attributesFor(tag) {
     return Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, key, double, single]) => [key, double ?? single]));
 }
 
-function collectHtml(directory) {
+function collectHtml(directory, root = directory) {
     const files = [];
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const path = resolve(directory, entry.name);
-        if (entry.isDirectory()) files.push(...collectHtml(path));
+        if (entry.isDirectory()) {
+            // Each archived site is checked against its own routes before assembly.
+            if (directory !== root || entry.name !== 'v') files.push(...collectHtml(path, root));
+        }
         else if (entry.isFile() && entry.name.endsWith('.html')) files.push(path);
     }
     return files.sort();
 }
 
-export function validateSiteMetadata(buildRoot) {
+export function validateSiteMetadata(buildRoot, { base = '/', redirects } = {}) {
     const errors = [];
     const displayPath = (file) => relative(projectRoot, resolve(buildRoot, file));
     const robotsFile = resolve(buildRoot, 'robots.txt');
@@ -47,7 +50,7 @@ export function validateSiteMetadata(buildRoot) {
             // Standalone figures are copied assets, not VitePress pages with site metadata.
             if (output.startsWith('assets/')) continue;
             const route = `/${output.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`;
-            const redirect = findRedirect(route);
+            const redirect = redirects ? redirects.find(({ from }) => from === route) : findRedirect(route);
             const html = readFileSync(file, 'utf8').split('</head>')[0];
             const canonicalLinks = [...html.matchAll(/<link\b[^>]*>/gi)]
                 .map(([tag]) => attributesFor(tag))
@@ -57,7 +60,11 @@ export function validateSiteMetadata(buildRoot) {
                 errors.push(`${relative(projectRoot, file)}: expected at most one canonical link, found ${JSON.stringify(canonicalLinks)}`);
             }
             const canonicalLink = canonicalLinks[0];
-            const canonical = new URL(redirect ? redirect.to.split('#')[0] : canonicalLink ?? route, 'https://connectum.dev').href;
+            const destination = redirect ? redirect.to.split('#')[0] : route === '/en/' ? '/' : route;
+            const canonical = new URL(base + destination.slice(1), 'https://connectum.dev').href;
+            if (canonicalLink && canonicalLink !== canonical) {
+                errors.push(`${relative(projectRoot, file)}: expected canonical ${canonical}, found ${JSON.stringify(canonicalLink)}`);
+            }
             const values = new Map(['og:title', 'og:description', 'og:url'].map((property) => [property, []]));
             for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
                 const attributes = attributesFor(tag);

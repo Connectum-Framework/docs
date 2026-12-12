@@ -53,22 +53,22 @@ try {
                 await visit(page, '/en/');
                 const primary = page.locator('.home-actions .home-button--primary');
                 const secondary = page.locator('.home-actions .home-button--secondary');
-                assert.equal(await primary.innerText(), 'Get started');
-                assert.equal(await primary.getAttribute('href'), '/en/guide/about');
+                assert.equal(await primary.innerText(), 'Run your first RPC');
+                assert.equal(await primary.getAttribute('href'), '/en/guide/quickstart');
                 assert.equal(await secondary.innerText(), 'Explore architecture');
                 assert.equal(await secondary.getAttribute('href'), canonical);
                 await page.locator('.home-hero').screenshot({ path: resolve(output, `${theme}-${width}-hero.png`), style: captureStyle });
                 await primary.focus();
                 await primary.press('Enter');
-                await page.waitForURL(`**/en/guide/about`);
-                await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('Get started'));
-                assert.ok((await page.locator('main h1').innerText()).includes('Get started'));
+                await page.waitForURL(`**/en/guide/quickstart`);
+                await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('Build Your First Connectum Service'));
+                assert.ok((await page.locator('main h1').innerText()).includes('Build Your First Connectum Service'));
                 await visit(page, '/en/');
                 await secondary.focus();
                 await secondary.press('Enter');
                 await page.waitForURL(`**${canonical}`);
                 await checkDiagrams(page);
-                report.cta.push({ theme, width, primary: '/en/guide/about', secondary: canonical, keyboardNavigation: true });
+                report.cta.push({ theme, width, primary: '/en/guide/quickstart', secondary: canonical, keyboardNavigation: true });
 
                 const dimensions = await page.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth }));
                 assert.ok(dimensions.document <= width + 1, JSON.stringify(dimensions));

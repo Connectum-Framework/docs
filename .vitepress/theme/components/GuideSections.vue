@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onContentUpdated } from 'vitepress';
+import { onContentUpdated, withBase } from 'vitepress';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import sections from '../../guide/sections.json' with { type: 'json' };
 
@@ -37,7 +37,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', revealFragment));
         <p>The detailed material is preserved on a separate page. Earlier section links still work here.</p>
         <ul>
             <li v-for="section in links" :id="section.id" :key="section.id">
-                <a :href="section.href">{{ section.title }}</a>
+                <a :href="withBase(section.href)">{{ section.title }}</a>
             </li>
         </ul>
     </details>

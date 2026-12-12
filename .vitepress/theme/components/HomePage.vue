@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 // biome-ignore lint/correctness/noUnusedImports: the Vue template renders the documented version.
 import site from '../../data/site.json';
@@ -86,8 +87,8 @@ const lifecycle = [
                 <h1 id="home-title">Proto is the single source of truth</h1>
                 <p class="home-hero__lead">Connectum is a TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun. Define your API in Protobuf and reuse server startup, shutdown and middleware wiring across services.</p>
                 <div class="home-actions">
-                    <a class="home-button home-button--primary" href="/en/guide/quickstart">Run your first RPC</a>
-                    <a class="home-button home-button--secondary" href="/en/guide/production/architecture">Explore architecture</a>
+                    <a class="home-button home-button--primary" :href="withBase('/en/guide/quickstart')">Run your first RPC</a>
+                    <a class="home-button home-button--secondary" :href="withBase('/en/guide/production/architecture')">Explore architecture</a>
                 </div>
                 <dl class="home-support" aria-label="Documentation support information">
                     <div>
@@ -97,7 +98,7 @@ const lifecycle = [
                     <div>
                         <dt>Compatibility</dt>
                         <dd>
-                            <a href="/en/guide/runtime-compatibility-details#compatibility-matrix">Runtime matrix <span aria-hidden="true">→</span></a>
+                            <a :href="withBase('/en/guide/runtime-compatibility-details#compatibility-matrix')">Runtime matrix <span aria-hidden="true">→</span></a>
                         </dd>
                     </div>
                 </dl>
@@ -117,8 +118,8 @@ const lifecycle = [
             </div>
             <EcosystemRail />
             <p class="home-section__more">
-                <a href="/en/guide/about#what-connectum-owns">See what Connectum owns →</a>
-                · <a href="/en/guide/runtime-compatibility-details">Runtime requirements and limits →</a>
+                <a :href="withBase('/en/guide/about#what-connectum-owns')">See what Connectum owns →</a>
+                · <a :href="withBase('/en/guide/runtime-compatibility-details')">Runtime requirements and limits →</a>
             </p>
         </section>
 
@@ -131,8 +132,8 @@ const lifecycle = [
                     <code>createServer()</code>.
                 </p>
                 <div class="home-inline-links">
-                    <a href="/en/guide/quickstart-manual">Build a service step by step →</a>
-                    <a href="/en/api/@connectum/core/types/interfaces/CreateServerOptions">CreateServerOptions →</a>
+                    <a :href="withBase('/en/guide/quickstart-manual')">Build a service step by step →</a>
+                    <a :href="withBase('/en/api/@connectum/core/types/interfaces/CreateServerOptions')">CreateServerOptions →</a>
                 </div>
             </div>
             <HomeCodeWalkthrough>
@@ -149,7 +150,7 @@ const lifecycle = [
             </div>
             <div class="home-goal-grid">
                 <!-- biome-ignore lint/a11y/useValidAnchor: Vue binds the real destination through :href. -->
-                <a v-for="goal in goals" :key="goal.title" class="home-goal-card" :href="goal.link">
+                <a v-for="goal in goals" :key="goal.title" class="home-goal-card" :href="withBase(goal.link)">
                     <span class="home-goal-card__label">{{ goal.label }}</span>
                     <strong>{{ goal.title }}</strong>
                     <span>{{ goal.description }}</span>
@@ -178,7 +179,7 @@ const lifecycle = [
             </ol>
             <p>
                 For a small RPC endpoint, or when your existing setup already covers these needs, ConnectRPC alone may be enough.
-                <a href="/en/guide/about">Decide whether Connectum fits your service.</a>
+                <a :href="withBase('/en/guide/about')">Decide whether Connectum fits your service.</a>
             </p>
         </section>
 
@@ -191,7 +192,7 @@ const lifecycle = [
                 <p>Choose a capability, then open its Guide or generated API.</p>
             </div>
             <ModuleGrid />
-            <p class="home-section__more"><a href="/en/guide/production/architecture#extension-seams">Understand module boundaries →</a></p>
+            <p class="home-section__more"><a :href="withBase('/en/guide/production/architecture#extension-seams')">Understand module boundaries →</a></p>
         </section>
 
         <section class="home-section home-resources" aria-labelledby="resources-title">
@@ -201,9 +202,9 @@ const lifecycle = [
             </div>
             <nav aria-label="Connectum resources">
                 <section class="home-resources__column" aria-label="Documentation links">
-                    <a href="/en/guide/runtime-compatibility"><span>Runtime compatibility</span><span aria-hidden="true">→</span></a>
-                    <a href="/en/migration/"><span>Migration</span><span aria-hidden="true">→</span></a>
-                    <a href="/en/contributing/"><span>Contributing</span><span aria-hidden="true">→</span></a>
+                    <a :href="withBase('/en/guide/runtime-compatibility')"><span>Runtime compatibility</span><span aria-hidden="true">→</span></a>
+                    <a :href="withBase('/en/migration/')"><span>Migration</span><span aria-hidden="true">→</span></a>
+                    <a :href="withBase('/en/contributing/')"><span>Contributing</span><span aria-hidden="true">→</span></a>
                 </section>
                 <section class="home-resources__column" aria-label="External project links">
                     <a class="no-icon" href="https://github.com/Connectum-Framework/examples" target="_blank" rel="noreferrer"

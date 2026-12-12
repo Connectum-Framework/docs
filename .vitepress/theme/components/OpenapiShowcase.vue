@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { computed } from 'vue';
 import { annotations, methods } from '../../openapi/settings.ts';
 import { data } from '../../openapi/showcase.data.ts';
@@ -115,7 +116,7 @@ const denied = computed(() => result.value?.kind === 'patched' && result.value.a
             </p>
             <div class="openapi-code" v-html="data.generation" />
             <div class="openapi-code" v-html="data.fullProto" />
-            <p><a href="/en/guide/openapi-generation">Use the complete generation recipe →</a></p>
+            <p><a :href="withBase('/en/guide/openapi-generation')">Use the complete generation recipe →</a></p>
         </details>
         <details class="openapi-static-comparisons">
             <summary>Compare all annotations without JavaScript</summary>

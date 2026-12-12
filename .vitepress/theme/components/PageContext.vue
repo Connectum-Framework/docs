@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRoute } from 'vitepress';
+import { useRoute, withBase } from 'vitepress';
 import { computed } from 'vue';
 import { findModule } from '../../data/modules.ts';
 // biome-ignore lint/correctness/noUnusedImports: the Vue template renders the documented version.
@@ -10,7 +10,7 @@ const route = useRoute();
 
 // biome-ignore lint/correctness/noUnusedVariables: the Vue template renders the route context.
 const context = computed(() => {
-    const path = route.path;
+    const path = route.path.slice(withBase('/').length - 1);
     if (path === '/en/' || path === '/en/index.html') return null;
 
     const packageMatch = path.match(/^\/en\/api\/@connectum\/([^/]+)/);
@@ -37,9 +37,9 @@ const context = computed(() => {
 
 <template>
     <div v-if="context" class="page-context" aria-label="Page context">
-        <a :href="context.sectionLink">{{ context.section }}</a>
+        <a :href="withBase(context.sectionLink)">{{ context.section }}</a>
         <span v-if="context.detail" aria-hidden="true">/</span>
-        <a v-if="context.detail && context.detailLink" :href="context.detailLink">{{ context.detail }}</a>
+        <a v-if="context.detail && context.detailLink" :href="withBase(context.detailLink)">{{ context.detail }}</a>
         <span v-else-if="context.detail">{{ context.detail }}</span>
         <span class="page-context__version">Docs {{ site.documentedVersion }}</span>
     </div>

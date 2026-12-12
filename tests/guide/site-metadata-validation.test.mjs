@@ -12,7 +12,7 @@ const page = (url) => `<html><head>
 <meta property="og:description" content="Page description">
 <meta property="og:url" content="${url}">
 </head><body></body></html>`;
-const home = page('https://connectum.dev/en/');
+const home = page('https://connectum.dev/');
 
 function withBuild(check) {
     const directory = mkdtempSync(resolve(tmpdir(), 'connectum-site-metadata-'));
@@ -25,7 +25,7 @@ function withBuild(check) {
     const displayPath = (file) => relative(projectRoot, resolve(directory, file));
     try {
         write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://connectum.dev/sitemap.xml\n');
-        write('sitemap.xml', '<urlset><url><loc>https://connectum.dev/en/</loc></url></urlset>');
+        write('sitemap.xml', '<urlset><url><loc>https://connectum.dev/</loc></url></urlset>');
         write('en/index.html', home);
         write('en/packages/core.html', page('https://connectum.dev/en/guide/server').replace('</head>',
             '<link rel="canonical" href="https://connectum.dev/en/guide/server"><meta name="robots" content="noindex,follow"></head>'));
@@ -38,6 +38,25 @@ function withBuild(check) {
 
 test('built metadata accepts a clean output tree', () => withBuild(({ directory }) => {
     assert.deepEqual(validateSiteMetadata(directory), []);
+}));
+
+test('an archive must identify its own pages and redirect targets', () => withBuild(({ directory, write, displayPath }) => {
+    const options = { base: '/v/1.3/', redirects: [{ from: '/en/packages/core', to: '/en/guide/server' }] };
+    write('en/index.html', page('https://connectum.dev/v/1.3/'));
+    write('en/packages/core.html', page('https://connectum.dev/v/1.3/en/guide/server'));
+    assert.deepEqual(validateSiteMetadata(directory, options), []);
+    write('en/index.html', home);
+    assert.deepEqual(validateSiteMetadata(directory, options), [
+        `${displayPath('en/index.html')}: expected og:url https://connectum.dev/v/1.3/, found "https://connectum.dev/"`,
+    ]);
+}));
+
+test('a stale language redirect cannot validate itself with a matching canonical URL', () => withBuild(({ directory, write, displayPath }) => {
+    write('index.html', page('https://connectum.dev/en/').replace('</head>', '<link rel="canonical" href="https://connectum.dev/en/"></head>'));
+    assert.deepEqual(validateSiteMetadata(directory), [
+        `${displayPath('index.html')}: expected canonical https://connectum.dev/, found "https://connectum.dev/en/"`,
+        `${displayPath('index.html')}: expected og:url https://connectum.dev/, found "https://connectum.dev/en/"`,
+    ]);
 }));
 
 test('built metadata reports another sitemap URL in robots.txt', () => withBuild(({ directory, write, displayPath }) => {
@@ -76,13 +95,13 @@ test('built metadata rejects a README sitemap entry without a README page', () =
 }));
 
 test('built metadata reports an Open Graph URL that is not the page canonical', () => withBuild(({ directory, write, displayPath }) => {
-    write('en/index.html', page('https://connectum.dev/'));
+    write('en/index.html', page('https://connectum.dev/en/'));
     assert.deepEqual(validateSiteMetadata(directory), [
-        `${displayPath('en/index.html')}: expected og:url https://connectum.dev/en/, found "https://connectum.dev/"`,
+        `${displayPath('en/index.html')}: expected og:url https://connectum.dev/, found "https://connectum.dev/en/"`,
     ]);
 }));
 
-for (const [property, content] of [['og:title', 'Page title'], ['og:description', 'Page description'], ['og:url', 'https://connectum.dev/en/']]) {
+for (const [property, content] of [['og:title', 'Page title'], ['og:description', 'Page description'], ['og:url', 'https://connectum.dev/']]) {
     test(`built metadata reports a duplicated ${property}`, () => withBuild(({ directory, write, displayPath }) => {
         write('en/index.html', home.replace('</head>', `<meta property="${property}" content="duplicate"></head>`));
         assert.deepEqual(validateSiteMetadata(directory), [
@@ -110,9 +129,9 @@ test('built metadata accepts the redirect destination as its Open Graph URL', ()
 }));
 
 for (const [name, link] of [
-    ['href before rel', '<link href="https://connectum.dev/en/" rel="canonical">'],
-    ['single quotes', "<link rel='canonical' href='https://connectum.dev/en/'>"],
-    ['intervening attributes', '<link href="https://connectum.dev/en/" data-source="frontmatter" rel="canonical">'],
+    ['href before rel', '<link href="https://connectum.dev/" rel="canonical">'],
+    ['single quotes', "<link rel='canonical' href='https://connectum.dev/'>"],
+    ['intervening attributes', '<link href="https://connectum.dev/" data-source="frontmatter" rel="canonical">'],
 ]) {
     test(`built metadata reads a canonical link with ${name}`, () => withBuild(({ directory, write }) => {
         write('index.html', home.replace('</head>', `${link}</head>`));
@@ -121,9 +140,9 @@ for (const [name, link] of [
 }
 
 test('built metadata rejects two canonical links even when they agree', () => withBuild(({ directory, write, displayPath }) => {
-    write('index.html', home.replace('</head>', '<link rel="canonical" href="https://connectum.dev/en/"><link href="https://connectum.dev/en/" rel="canonical"></head>'));
+    write('index.html', home.replace('</head>', '<link rel="canonical" href="https://connectum.dev/"><link href="https://connectum.dev/" rel="canonical"></head>'));
     assert.deepEqual(validateSiteMetadata(directory), [
-        `${displayPath('index.html')}: expected at most one canonical link, found ["https://connectum.dev/en/","https://connectum.dev/en/"]`,
+        `${displayPath('index.html')}: expected at most one canonical link, found ["https://connectum.dev/","https://connectum.dev/"]`,
     ]);
 }));
 
