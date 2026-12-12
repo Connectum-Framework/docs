@@ -156,7 +156,7 @@ You need to act if any of these is true:
 
 | Case | Before | Now | What to do |
 |---|---|---|---|
-| A mapped roles or scopes claim is present but unreadable: an object, a number, a boolean, or an array that holds a non-string | Authenticated. The non-strings of an array were dropped, and any other shape gave an empty list | `Unauthenticated: Invalid identity claim: roles at <path>: expected string list, got <kind>`. In `signedTokenTrust`: `Unauthenticated: Untrusted internal request` | Decode a token and look at the claim. Give the mapping a segment array, `claimKeys`, `claimList` or a function that reads it, or remove the mapping if no rule checks the roles |
+| A roles or scopes path selects an object, number, boolean or array with a non-string entry | Non-string entries were dropped. Other unsupported shapes gave an empty list | The JWT interceptor returns `Unauthenticated` with the field and path. In `signedTokenTrust` the error is `Unauthenticated: Untrusted internal request` | Choose a mapper for the claim shape, such as `claimKeys` for role names stored as object keys. Before removing a roles mapping, review the rules that check roles. Before removing a JWT scopes mapping, review scope rules and the standard `scope` claim that would become active |
 | A mapped JWT roles claim holds a string | No roles | One role per nonempty whitespace-separated part. For example, `"admin  editor"` gives `["admin", "editor"]` | Check any rule that relied on that caller having no roles |
 | Absent claim, or JSON `null` | Empty list | Empty list. Also `null` in a gateway `json` or `base64-json` header | None |
 | No `scopes` mapping, `scope` claim present | A string was read; any other value gave no scopes | A string or an array of strings is read; any other present value is `Unauthenticated` | Map `scopes` to a function that turns the claim into a list of strings |
@@ -164,7 +164,7 @@ You need to act if any of these is true:
 | A mapped JWT subject is missing or is not a string | The interceptor fell back to `sub` | `Unauthenticated: JWT missing subject claim`. The interceptor reads `sub` only if `claimsMapping.subject` is omitted or set to `""` | Supply a [usable subject](#subjects-in-140) or remove the mapping |
 | A scopes string in the JWT interceptor, `signedTokenTrust`, or a gateway scopes header under a custom name | Split on the space character only | Split on any whitespace; empty parts are dropped. The standard `x-auth-scopes` header still splits on the space character, because Connectum writes it joined by one space and allows a tab inside a scope | None for ordinary scope strings |
 | A mapped `name` that is absent or not a string | The standard `name` claim was read instead | The caller has no name. Without a `name` mapping, `name` is read as before | Map `name` to the claim your tokens carry, or remove the mapping |
-| Gateway: a roles or scopes header that holds a JSON object | Read as a comma list: `{"admin":true}` was the single role `{"admin":true}` | `Unauthenticated: Invalid identity header: <header>: ...` | Have the gateway send an array or a delimited list, and declare its `format` |
+| Gateway: a roles or custom scopes header contains a JSON object | Treated as delimited text | `auto` rejects the object with `Unauthenticated`. Standard `x-auth-scopes` in `auto` and every `list` header still read delimited text | Prefer `json` or `base64-json` when the gateway sends encoded arrays. Use `list` only for delimited text |
 | Gateway: a scopes header under a custom name that holds a JSON array of strings | One scope of that text | The array, as for roles. The standard `x-auth-scopes` header is not read as JSON under `auto`: a scope that looks like JSON stays one scope, and an object there is not refused | None unless a scope really was JSON text |
 
 The types widen too. The fields of `claimsMapping` change from `string` to `string | readonly string[] | function`, and `headerMapping.roles` and `headerMapping.scopes` from `string` to `string | { header, format }`. Code that reads its own mapping back as a string must narrow the type.
@@ -238,7 +238,13 @@ If the claim then holds a string of roles instead of an array, it is read as one
 
 ### Verify the upgrade
 
-Decode a token from each provider you use and check the claim named by every `claimsMapping` field. Send one token per provider through the interceptor in a test and assert the roles and scopes the handler receives. Send a token whose roles claim is an object and expect `Unauthenticated`. For a gateway, send a roles header in the declared format and one in another shape, and expect the roles and `Unauthenticated`.
+For each provider, test a token intended for your API. Assert the exact roles and scopes the handler receives. Test the mapper you configured. For example, a roles path pointing to `{"admin":true}` fails with `Unauthenticated`, while `claimKeys` at that path yields `["admin"]`. For a custom function, check its documented result.
+
+For each gateway header, verify a valid list and check the response to an object such as `{"admin":true}`.
+
+- For `json`, send the object directly. For `base64-json`, encode the object first. Expect `Unauthenticated` in both cases.
+- For `auto`, expect `Unauthenticated` for roles and custom scopes headers. In standard `x-auth-scopes`, expect the object text as one scope.
+- For `list`, expect this text as one literal role or scope. The value contains no comma or whitespace.
 
 ## Related
 

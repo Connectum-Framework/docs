@@ -82,10 +82,10 @@ In 1.3.0 a JSON array in `roles` contributes only its string entries. Other valu
 ### Declare the list format (1.4.0)
 
 ::: warning Requires @connectum/auth 1.4.0
-On 1.3.0 `headerMapping.roles` and `headerMapping.scopes` take only a header name. Read [Identity mapping in 1.4](/en/migration/auth-identity#identity-mapping-in-1-4) before upgrading: a header that holds a JSON object now fails the call.
+On 1.3.0 `headerMapping.roles` and `headerMapping.scopes` take only a header name. From 1.4.0, `auto` rejects JSON objects in roles and custom scopes headers. Standard `x-auth-scopes` in `auto` and all headers in `list` mode use delimiters instead. See [Identity mapping in 1.4](/en/migration/auth-identity#identity-mapping-in-1-4).
 :::
 
-Gateways send a list in different shapes: a JSON array, a delimited list, or base64 of a JSON array. From 1.4.0, `roles` and `scopes` take either a header name, as before, or `{ header, format }`, so a deployment can say which shape its gateway sends and have every other value refused:
+From 1.4.0, `roles` and `scopes` take either a header name or `{ header, format }`. Choose `json` or `base64-json` to enforce an array of strings or JSON `null`. Choose `list` for delimited text. It never parses JSON.
 
 ```typescript
 const gatewayAuth = createGatewayAuthInterceptor({
@@ -122,9 +122,9 @@ A mapping that can never work throws a `TypeError` that names the option when th
 
 A function that reads headers would see values that the interceptor neither strips nor size-checks. It could carry a forged list past `stripHeaders`, the header limits and the decoding of the standard `x-auth-*` names. A declared format keeps those checks in one place.
 
-#### A JSON object now fails
+#### When a JSON object fails {#a-json-object-now-fails}
 
-Before 1.4.0 a roles or scopes header that held a JSON object was read as a comma list, so `{"admin":true}` became the single role `{"admin":true}`. The call now ends with `Unauthenticated: Invalid identity header: <header>: ...`. A scopes header under a custom name that holds a JSON array of strings was one scope of that text; it is now the array, as for roles.
+Before 1.4.0 a roles header containing `{"admin":true}` gave the caller one literal role, `{"admin":true}`. From 1.4.0, `list` still gives that result. In `auto` mode a JSON object in a roles or custom scopes header ends the call with `Unauthenticated: Invalid identity header: <header>: ...`. A custom scopes header containing a JSON array of strings now yields those scopes in `auto` mode. Previously the array text was one scope.
 
 The standard `x-auth-scopes` header is exempt under `auto`. Connectum writes it with the scopes joined by one space, and a scope may be any text without a space, so `{"admin":true}` or `["admin"]` there is a granted scope and not a JSON value. It stays one scope and the call is not refused. A `json` or `base64-json` format declared for that header still parses JSON.
 

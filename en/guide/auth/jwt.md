@@ -204,12 +204,13 @@ const jwtAuth = createJwtAuthInterceptor({
 });
 ```
 
-For a provider that marks the kind in a claim, write the rule in `acceptToken`. The function receives the verified claims and the JOSE header. This one accepts only tokens that carry `token_use: 'access'`:
+For a provider that issues tokens with an audience and a token kind, check both. The interceptor verifies that the audience includes `my-api` before calling `acceptToken`. The function then checks the verified `token_use` claim.
 
 ```typescript
 const jwtAuth = createJwtAuthInterceptor({
   jwksUri: 'https://auth.example.com/.well-known/jwks.json',
   issuer: 'https://auth.example.com/',
+  audience: 'my-api',
   acceptToken: (claims) => claims.token_use === 'access',
 });
 ```
