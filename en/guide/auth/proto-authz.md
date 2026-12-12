@@ -164,6 +164,13 @@ const authz = createProtoAuthzInterceptor({
 });
 ```
 
+::: info Requires @connectum/auth 1.4.0
+For a method with resource rules, an inherited service deny lets evaluation
+continue to the fallback rules. A method's own deny remains final. Every
+allowing path, including `defaultPolicy: 'allow'`, still requires an
+authenticated caller for the resource checks.
+:::
+
 ## Decision Flow
 
 The interceptor checks the following stages in order. Every allow passes the
@@ -263,6 +270,17 @@ const interceptors = [
 ];
 ```
 
+::: info Requires @connectum/auth 1.4.0
+The internal interceptor removes declared trust headers before public and
+JWT-protected handlers. For internal calls it removes them after checking
+the identity, including on failure. Built-in sources declare their configured
+names. For a wrapper or custom source, supply `trustHeaders: ['x-internal-token']`
+on the interceptor or declare the list on the source. It validates and copies
+both lists at creation. Undeclared custom headers remain untouched.
+Use dedicated names distinct from `Authorization` and gateway credentials.
+Run JWT authentication first, then internal authentication and proto authorization.
+:::
+
 This example requires a mesh that authenticates the peer and overwrites
 `x-forwarded-client-principal`; direct callers must not be able to supply it.
 Without a mesh, use [`signedTokenTrust`](/en/api/@connectum/auth/functions/signedTokenTrust)
@@ -355,6 +373,8 @@ await server.start();
 ```
 
 ## Related
+
+- [Separate user and service identity](../production/hardening#separate-user-and-service-identity)
 
 - [Auth Overview](/en/guide/auth) -- all authentication strategies
 - [Authorization (RBAC)](/en/guide/auth/authorization) -- declarative rules-based authorization

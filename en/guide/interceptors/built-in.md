@@ -173,6 +173,8 @@ service/method patterns. `skipGrpcServices` matches service names starting with
 
 ## Related
 
+- [Keep compensation available](../production/hardening#keep-compensation-available)
+
 - [Interceptors overview](/en/guide/interceptors)
 - [Custom interceptors](/en/guide/interceptors/custom)
 - [Method filtering](/en/guide/interceptors/method-filtering)

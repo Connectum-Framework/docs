@@ -566,6 +566,8 @@ await server.start();
 
 ## Related
 
+- [Measure shutdown under load](../production/hardening#measure-shutdown-under-load)
+
 - [Server Overview](/en/guide/server) -- quick start and key concepts
 - [Lifecycle](/en/guide/server/lifecycle) -- states, events, and the shutdownSignal
 - [Health Checks & Kubernetes](/en/guide/health-checks) -- configure health monitoring

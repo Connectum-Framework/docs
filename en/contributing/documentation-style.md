@@ -68,6 +68,13 @@ in-process tests do not establish network or TLS behavior.
 
 ## Overview-first Guides
 
+Run `node scripts/update-guide-preservation.mjs` with the full Git history
+available. It compares each preserved page with the reviewed release commit,
+applying the approved wording edits and normalizing navigation before writing
+the fixtures. Run it again to check that the fixtures stay unchanged.
+Use `--release-baseline <full-commit-SHA>` only to select another reviewed
+release. Run `pnpm guide:test` after updating the fixtures.
+
 The first page of each Guide sidebar topic teaches one idea before asking the
 reader to configure it. Keep its opening understandable without following an
 API reference, expanding a disclosure or watching an animation.
@@ -336,6 +343,10 @@ the packed packages, which catches an example that no longer matches the code. I
 the `dist` of every package as it is and does not build, so run `pnpm build` first after
 any source edit; otherwise it checks the examples against stale output. Both commands are
 listed in [CLI Commands](/en/contributing/cli-commands).
+
+After regenerating the API, run `pnpm docs:routes` and `pnpm docs:routes:check`
+in the documentation repository. TypeDoc replaces the output directory, including
+compatibility pages for API entries that moved between categories.
 
 ## Canonical ownership
 
