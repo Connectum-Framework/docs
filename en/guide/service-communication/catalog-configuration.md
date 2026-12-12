@@ -290,7 +290,7 @@ type CallOptions = {
 ```
 
 - **`signal`** — when omitted, the inbound request's `ctx.signal` is injected, so cancelling the inbound RPC cancels every in-flight `ctx.call`. A supplied signal **replaces** the cascade — it is **not** AND-linked with `ctx.signal`.
-- **`timeoutMs`** — when omitted, the remaining inbound deadline (`ctx.timeoutMs()`) is injected. A caller may **shorten** the deadline but never extend it; the effective value is `min(timeoutMs, remaining)`. An over-long override is clamped to the remaining deadline.
+- **`timeoutMs`** — when omitted, the remaining inbound deadline (`ctx.timeoutMs()`) is injected. A caller may **shorten** the deadline but never extend it. Only a valid override is clamped to `min(timeoutMs, remaining)`.
 - A supplied `timeoutMs` must be a finite number greater than zero and, from 1.4.0,
   at most 2147483647 (the longest delay a Node.js timer holds). `0`, a negative
   number, `NaN`, `Infinity` and, from 1.4.0, a value above 2147483647 reject with

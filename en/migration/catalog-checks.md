@@ -40,6 +40,12 @@ Valid configurations behave as before.
 
 ## Timeout ceiling in 1.4.0 {#timeout-ceiling-in-140}
 
+::: info Requires @connectum/core 1.4.0
+Validation runs before the inbound deadline is applied. With 1000 ms remaining,
+`timeoutMs: 2147483648` fails with `Code.InvalidArgument`. A valid override of
+2000 ms gives the call 1000 ms at most.
+:::
+
 From 1.4.0, `CallOptions.timeoutMs` above 2147483647 (the longest delay a Node.js timer holds) is refused for `ctx.call`, `ctx.stream`, and `createCatalogClient().call` and `.stream`. In 1.3.0 the value was accepted: `ctx.call` cut it to the inbound deadline, and `createCatalogClient` passed it to the transport. There the call did not get the deadline it asked for: with connect-es before 2.3.2 the Node.js timer fired almost at once ([Node.js treats a delay above 2147483647 as 1](https://nodejs.org/api/timers.html#settimeoutcallback-delay-args)), and connect-es 2.3.2 drops such a deadline, so the call ran with no timeout. Now the call fails with `Code.InvalidArgument` and the callee does not run. The message is `CallOptions.timeoutMs must be a finite number of milliseconds greater than 0 and at most 2147483647 (the longest Node.js timer delay), got <value>.`
 
 2147483647 and every smaller positive value are accepted as before. Pass a value up to 2147483647, or omit `timeoutMs` to inherit the inbound deadline.
