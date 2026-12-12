@@ -176,7 +176,7 @@ function countBuildOutputs() {
     };
 
     const sitemap = readBuildFile('sitemap.xml');
-    const search = readBuildFile('hashmap.json');
+    const pageMap = readBuildFile('hashmap.json');
     const llmOutputs = ['llms.txt', 'llms-full.txt', 'en.md'].map((name) => {
         const path = resolve(buildRoot, name);
         return { name, present: existsSync(path), bytes: existsSync(path) ? statSync(path).size : 0 };
@@ -184,7 +184,7 @@ function countBuildOutputs() {
 
     return {
         sitemapUrls: sitemap ? [...sitemap.matchAll(/<url>/g)].length : null,
-        searchDocuments: search ? Object.keys(JSON.parse(search)).length : null,
+        pageMapEntries: pageMap ? Object.keys(JSON.parse(pageMap)).length : null,
         llmOutputs,
     };
 }
@@ -268,7 +268,7 @@ if (format === 'json') {
             .map(([area, count]) => `${area} ${count}`)
             .join('; ')}.`,
         '',
-        `Build outputs: sitemap ${inventory.totals.buildOutputs.sitemapUrls ?? 'not built'} URLs; search ${inventory.totals.buildOutputs.searchDocuments ?? 'not built'} documents; LLM ${inventory.totals.buildOutputs.llmOutputs.filter((output) => output.present).length}/3 files.`,
+        `Build outputs: sitemap ${inventory.totals.buildOutputs.sitemapUrls ?? 'not built'} URLs; page map ${inventory.totals.buildOutputs.pageMapEntries ?? 'not built'} entries; LLM ${inventory.totals.buildOutputs.llmOutputs.filter((output) => output.present).length}/3 files.`,
         '',
         '| Route | Source | Type / audience | Disposition / owner | Inbound | Anchors |',
         '|---|---|---|---|---:|---|',

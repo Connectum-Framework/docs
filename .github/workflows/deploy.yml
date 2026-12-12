@@ -35,7 +35,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build VitePress
+      - name: Checkout framework with release history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: Connectum-Framework/connectum
+          ref: main
+          path: framework/connectum
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Build and verify documentation releases
+        env:
+          CONNECTUM_FRAMEWORK_ROOT: ${{ github.workspace }}/framework/connectum
         run: pnpm docs:build
 
       - name: Validate documentation outputs

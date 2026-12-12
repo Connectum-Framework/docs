@@ -5,8 +5,15 @@ import { sharedConfig } from './config/shared.js';
 
 export default withMermaid({
     ...sharedConfig,
-    locales: {
-        en: { label: 'English', lang: 'en', ...enConfig },
+    ...enConfig,
+    lang: 'en',
+    // VitePress preview reads outDir from config, whereas build accepts it on the CLI.
+    outDir: process.argv[2] === 'preview' && process.argv.includes('--drafts') ? '.vitepress/preview-dist' : undefined,
+    themeConfig: {
+        ...sharedConfig.themeConfig,
+        ...enConfig.themeConfig,
+        logoLink: sharedConfig.base ?? '/',
+        editLink: sharedConfig.base && sharedConfig.base !== '/' ? undefined : enConfig.themeConfig?.editLink,
     },
     mermaid: mermaidConfig,
 });

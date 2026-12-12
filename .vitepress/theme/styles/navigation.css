@@ -4,8 +4,8 @@
     visibility: hidden;
 }
 
-.VPNavBarMenuLink[href="/en/builder"] > span,
-.VPNavScreenMenuLink[href="/en/builder"] > span {
+.VPNavBarMenuLink[href$="/en/builder"] > span,
+.VPNavScreenMenuLink[href$="/en/builder"] > span {
     display: inline-flex;
     align-items: center;
     border: 1px solid var(--vp-c-brand-1);
@@ -16,16 +16,33 @@
     transition: background-color 0.2s;
 }
 
-.VPNavBarMenuLink[href="/en/builder"]:hover > span,
-.VPNavBarMenuLink[href="/en/builder"]:focus-visible > span,
-.VPNavScreenMenuLink[href="/en/builder"]:hover > span,
-.VPNavScreenMenuLink[href="/en/builder"]:focus-visible > span {
+.VPNavBarMenuLink[href$="/en/builder"]:hover > span,
+.VPNavBarMenuLink[href$="/en/builder"]:focus-visible > span,
+.VPNavScreenMenuLink[href$="/en/builder"]:hover > span,
+.VPNavScreenMenuLink[href$="/en/builder"]:focus-visible > span {
     background-color: var(--vp-c-brand-soft);
 }
 
 /* resource links must remain available when the default theme hides its sidebar footer. */
 .Layout .VPFooter.has-sidebar.VPFooter {
     display: block;
+}
+
+@media (max-width: 359px) {
+    .VPNavBarTitle {
+        --vp-nav-logo-height: 17px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .VPNavBar .VPNavBarSearch {
+        padding-left: 8px;
+    }
+
+    .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder,
+    .VPNavBar .DocSearch-Button .DocSearch-Button-Keys {
+        display: none;
+    }
 }
 
 @media (min-width: 960px) {

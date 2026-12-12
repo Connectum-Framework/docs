@@ -280,34 +280,34 @@ if (checkBuiltOutputs) {
     }
 
     if (errors.length === 0) {
-        const sitemap = readFileSync(resolve(buildRoot, 'sitemap.xml'), 'utf8');
-        const search = JSON.parse(readFileSync(resolve(buildRoot, 'hashmap.json'), 'utf8'));
+        const sitemap = new Set([...readFileSync(resolve(buildRoot, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url));
+        const pagesByHash = JSON.parse(readFileSync(resolve(buildRoot, 'hashmap.json'), 'utf8'));
         const llms = `${readFileSync(resolve(buildRoot, 'llms.txt'), 'utf8')}\n${readFileSync(resolve(buildRoot, 'llms-full.txt'), 'utf8')}`;
 
         for (const route of [
-            '/en/',
+            '/',
             '/en/guide/quickstart',
             '/en/api/',
             ...navigationSections.map((section) => section.link),
             '/en/guide/runtime-compatibility',
             '/en/migration/',
         ]) {
-            if (!sitemap.includes(`https://connectum.dev${route}`)) errors.push(`sitemap missing canonical route ${route}`);
+            if (!sitemap.has(`https://connectum.dev${route}`)) errors.push(`sitemap missing canonical route ${route}`);
         }
 
-        const searchKeys = Object.keys(search);
-        const expectedSearchKeys = [
+        if (sitemap.has('https://connectum.dev/en/')) errors.push('sitemap duplicates the homepage');
+        const expectedPageKeys = [
             'en_guide_quickstart.md',
             'en_guide_runtime-compatibility.md',
             'en_guide_testing_integration.md',
             'en_api_@connectum_auth_interfaces_jwtauthinterceptoroptions.md',
             'en_api_@connectum_core_types_interfaces_createserveroptions.md',
         ];
-        for (const key of expectedSearchKeys) {
-            if (!searchKeys.includes(key)) errors.push(`local search missing ${key}`);
+        for (const key of expectedPageKeys) {
+            if (!Object.hasOwn(pagesByHash, key)) errors.push(`page map missing ${key}`);
         }
         for (const redirect of site.redirects) {
-            if (sitemap.includes(`https://connectum.dev${redirect.from}<`)) errors.push(`sitemap includes compatibility route ${redirect.from}`);
+            if (sitemap.has(`https://connectum.dev${redirect.from}`)) errors.push(`sitemap includes compatibility route ${redirect.from}`);
             if (llms.includes(`https://connectum.dev${redirect.from}`) || llms.includes(`](${redirect.from})`))
                 errors.push(`LLM output includes compatibility route ${redirect.from}`);
         }

@@ -16,7 +16,7 @@ test('the former testing details retain focused destinations and a shared no-JS 
     }
     assert.match(read('en/guide/testing.md'), /<MovedGuideSections :entries="movedTestingSections"/);
     const component = read('.vitepress/theme/components/MovedGuideSections.vue');
-    for (const required of ['target.search = location.search', "window.addEventListener('hashchange'", 'onBeforeUnmount', '<details', ':id="entry.id"', ':href="entry.to"']) {
+    for (const required of ['target.search = location.search', "window.addEventListener('hashchange'", 'onBeforeUnmount', '<details', ':id="entry.id"', ':href="withBase(entry.to)"']) {
         assert.ok(component.includes(required), required);
     }
 });

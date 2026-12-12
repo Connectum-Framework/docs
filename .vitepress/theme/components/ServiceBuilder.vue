@@ -1,5 +1,6 @@
 <!-- biome-ignore-all lint/a11y/noNoninteractiveTabindex: scrollable code and command panes must be reachable from the keyboard. -->
 <script setup lang="ts">
+import { withBase } from 'vitepress';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { projectArchive } from '../../builder/archive.ts';
 import type { DiffHighlighter } from '../../builder/highlight.ts';
@@ -178,7 +179,7 @@ onBeforeUnmount(() => {
 <template>
     <main class="service-builder" aria-labelledby="builder-title">
         <header class="builder-intro">
-            <a class="builder-back" href="/en/">← Connectum</a>
+            <a class="builder-back" :href="withBase('/')">← Connectum</a>
             <div class="builder-intro__heading">
                 <div>
                     <p class="builder-eyebrow">Your service, your choices</p>
@@ -279,7 +280,7 @@ onBeforeUnmount(() => {
                     <strong>Already in the base</strong>
                     <p>
                         Greeter service, health checks, reflection, graceful shutdown and a validation interceptor.
-                        <a href="/en/guide/validation">Add constraints in your proto →</a>
+                        <a :href="withBase('/en/guide/validation')">Add constraints in your proto →</a>
                     </p>
                 </div>
             </section>
@@ -354,7 +355,7 @@ onBeforeUnmount(() => {
                         ></label
                     >
                     <p v-if="selection.auth" class="builder-field-help">
-                        Configure <code>JWKS_URI</code>, <code>JWT_ISSUER</code> and <code>JWT_AUDIENCE</code> for authenticated calls. <a href="/en/guide/auth/jwt">JWT setup →</a>
+                        Configure <code>JWKS_URI</code>, <code>JWT_ISSUER</code> and <code>JWT_AUDIENCE</code> for authenticated calls. <a :href="withBase('/en/guide/auth/jwt')">JWT setup →</a>
                     </p>
                 </section>
             </section>
@@ -389,7 +390,7 @@ onBeforeUnmount(() => {
                 </div>
                 <!-- biome-ignore lint/a11y/useSemanticElements: the labelled pre preserves command whitespace and supports keyboard scrolling. -->
                 <pre tabindex="0" role="region" aria-label="Install and start commands"><code>{{ start || 'Enter a valid project name.' }}</code></pre>
-                <a href="/en/guide/scaffolding">Read the scaffolding guide →</a>
+                <a :href="withBase('/en/guide/scaffolding')">Read the scaffolding guide →</a>
             </div>
         </section>
         <p class="builder-feedback" role="status" aria-live="polite">{{ status }}</p>
