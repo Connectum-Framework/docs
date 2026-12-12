@@ -92,6 +92,9 @@ try {
         mkdirSync(resolve(target, '..'), { recursive: true });
         renameSync(built, target);
     }
+    // The preview and published site have different release lists. Browser
+    // checks must use the exact list that produced the site they are testing.
+    writeFileSync(join(artifact, 'releases.json'), JSON.stringify(releases, null, 2) + '\n', { flag: 'wx' });
     rmSync(destination, { recursive: true, force: true });
     renameSync(artifact, destination);
     console.log('Documentation assembled in ' + destination);

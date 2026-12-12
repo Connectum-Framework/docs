@@ -76,7 +76,8 @@ to a local Playwright module with Chromium installed. Use the actual preview URL
 node scripts/check-releases-browser.mjs --preview --url http://127.0.0.1:4186
 ```
 
-Omit `--preview` when testing the public build. The browser check exercises
+Omit `--preview` when testing the public build. The browser check reads the
+release list from `/releases.json` on the server under test. It exercises
 the search UI. A matching entry in VitePress's page map alone does not
 establish that a reader can find the symbol.
 

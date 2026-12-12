@@ -1,9 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fragmentId, releaseTarget, sectionTarget } from '../../.vitepress/theme/releaseTarget.ts';
+import { browserPlan } from '../../scripts/lib/release-browser.mjs';
 
 const origin = 'https://connectum.dev';
 const archive = '/v/1.3/';
+
+test('browser checks use the served root and every archive even after another minor release', () => {
+    const draft = { version: '1.5.x', base: '/', frameworkRevision: 'a'.repeat(40) };
+    const latest = { version: '1.4.x', base: '/v/1.4/', frameworkRevision: 'b'.repeat(40), docsRevision: 'c'.repeat(40) };
+    const older = { version: '1.3.x', base: archive, frameworkRevision: 'd'.repeat(40), docsRevision: 'e'.repeat(40) };
+    const plan = browserPlan([draft, latest, older], true);
+    assert.deepEqual(plan.current, draft);
+    assert.deepEqual(plan.archives, [latest, older]);
+    assert.equal(plan.after, latest);
+    assert.equal(plan.before, older);
+    assert.deepEqual(browserPlan([draft, latest], true).archives, [latest]);
+    assert.equal(browserPlan([draft, latest], true).before, undefined);
+    assert.deepEqual(browserPlan([draft], false).archives, []);
+    assert.throws(() => browserPlan([draft], true), /archived release/);
+    assert.throws(() => browserPlan([{ ...draft, frameworkRevision: 'main' }, latest], true), /immutable framework commit/);
+    assert.throws(() => browserPlan([draft, { ...latest, base: archive }], true), /release base/);
+});
 
 test('switches preserve nested routes, fragments and repeated query parameters in both directions', () => {
     const current = new URL('/en/api/@connectum/auth/functions/createJwtAuthInterceptor?runtime=bun&pm=npm&tag=a&tag=b#parameters', origin);

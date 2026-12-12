@@ -54,6 +54,16 @@ onBeforeUnmount(() => {
 });
 watch(() => route.path, close);
 
+async function loadPage(url: URL, base: string, signal: AbortSignal) {
+    const response = await fetch(url, { signal });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(response.statusText);
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    // A static host with SPA fallback can serve its home page with status 200.
+    if (page.querySelector('.NotFound') || (url.pathname !== base && page.querySelector('.VPHome'))) return null;
+    return page;
+}
+
 async function switchRelease(event: MouseEvent, { base, version }: (typeof site.releases)[number]) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -63,13 +73,13 @@ async function switchRelease(event: MouseEvent, { base, version }: (typeof site.
     const url = releaseTarget(new URL(location.href), withBase('/'), base);
     message.value = `Checking ${version}…`;
     try {
-        const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) });
-        if (!response.ok && response.status !== 404) throw new Error(response.statusText);
-        const page = response.ok ? new DOMParser().parseFromString(await response.text(), 'text/html') : null;
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]);
+        const page = await loadPage(url, base, signal);
         if (controller.signal.aborted || !menu.value?.open) return;
-        // A static host with SPA fallback can serve its home page with status 200.
-        if (!page || page.querySelector('.NotFound') || (url.pathname !== base && page.querySelector('.VPHome'))) {
+        if (!page) {
             const section = sectionTarget(url, base);
+            if (section.pathname !== base && !(await loadPage(section, base, signal))) section.pathname = base;
+            if (controller.signal.aborted || !menu.value?.open) return;
             message.value = `This page is unavailable in ${version}.`;
             alternative.value = { href: section.href, label: section.pathname === base ? 'Open the home page' : 'Open the section overview' };
         } else if (url.hash && !page.getElementById(fragmentId(url.hash))) {
