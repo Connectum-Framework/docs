@@ -2,7 +2,7 @@
 
 # Interface: AuthInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:129](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L129)
+Defined in: [packages/auth/src/types.ts:131](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L131)
 
 Generic auth interceptor options
 
@@ -12,7 +12,7 @@ Generic auth interceptor options
 
 > `optional` **cache?**: [`CacheOptions`](CacheOptions.md)
 
-Defined in: [packages/auth/src/types.ts:179](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L179)
+Defined in: [packages/auth/src/types.ts:181](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L181)
 
 LRU cache for credentials verification results.
 Caches AuthContext by credential string to reduce verification overhead.
@@ -28,7 +28,7 @@ credential receives. Each hit costs one pass over the identity, proportional to 
 
 > `optional` **extractCredentials?**: (`req`) => `string` \| `Promise`\<`string` \| `null`\> \| `null`
 
-Defined in: [packages/auth/src/types.ts:137](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L137)
+Defined in: [packages/auth/src/types.ts:139](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L139)
 
 Extract credentials from request.
 Default: extracts Bearer token from Authorization header.
@@ -55,7 +55,7 @@ Credential string or null if no credentials found
 
 > `optional` **propagatedClaims?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:186](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L186)
+Defined in: [packages/auth/src/types.ts:188](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L188)
 
 Filter which claims are propagated in headers (SEC-001).
 When set, only listed claim keys are included in x-auth-claims header.
@@ -67,7 +67,7 @@ When not set, all claims are propagated.
 
 > `optional` **propagateHeaders?**: `boolean`
 
-Defined in: [packages/auth/src/types.ts:168](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L168)
+Defined in: [packages/auth/src/types.ts:170](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L170)
 
 Propagate auth context as headers for downstream services.
 
@@ -83,7 +83,7 @@ false
 
 > `optional` **skipMethods?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:162](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L162)
+Defined in: [packages/auth/src/types.ts:164](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L164)
 
 Methods to skip authentication for.
 Patterns: "Service/Method" or "Service/*"; any other pattern, a partial wildcard included, throws
@@ -103,7 +103,7 @@ interceptor throws, because it would switch authentication off for every method
 
 > **verifyCredentials**: (`credentials`) => [`AuthContext`](AuthContext.md) \| `Promise`\<[`AuthContext`](AuthContext.md)\>
 
-Defined in: [packages/auth/src/types.ts:152](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L152)
+Defined in: [packages/auth/src/types.ts:154](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L154)
 
 Verify credentials and return auth context.
 REQUIRED. Must throw on invalid credentials.

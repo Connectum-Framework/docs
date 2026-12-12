@@ -4,7 +4,7 @@
 
 > **MethodFilterMap** = `Record`\<`string`, `Interceptor`[]\>
 
-Defined in: [types.ts:350](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L350)
+Defined in: [types.ts:352](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L352)
 
 Method pattern to interceptors mapping.
 

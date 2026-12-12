@@ -12,6 +12,7 @@ service/method-level authorization settings.
 
 - [AuthRequirements](type-aliases/AuthRequirements.md)
 - [MethodAuth](type-aliases/MethodAuth.md)
+- [ResourceRequirement](type-aliases/ResourceRequirement.md)
 - [ServiceAuth](type-aliases/ServiceAuth.md)
 
 ## Variables
@@ -19,6 +20,7 @@ service/method-level authorization settings.
 - [AuthRequirementsSchema](variables/AuthRequirementsSchema.md)
 - [method\_auth](variables/method_auth.md)
 - [MethodAuthSchema](variables/MethodAuthSchema.md)
+- [ResourceRequirementSchema](variables/ResourceRequirementSchema.md)
 - [service\_auth](variables/service_auth.md)
 - [ServiceAuthSchema](variables/ServiceAuthSchema.md)
 
@@ -48,6 +50,18 @@ Re-exports [ResolvedMethodAuth](../interfaces/ResolvedMethodAuth.md)
 
 ***
 
+### ResolvedResourceRule
+
+Re-exports [ResolvedResourceRule](../interfaces/ResolvedResourceRule.md)
+
+***
+
 ### resolveMethodAuth
 
 Re-exports [resolveMethodAuth](../functions/resolveMethodAuth.md)
+
+***
+
+### ResourceRuleError
+
+Re-exports [ResourceRuleError](../classes/ResourceRuleError.md)

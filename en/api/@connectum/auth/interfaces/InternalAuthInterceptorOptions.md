@@ -2,7 +2,7 @@
 
 # Interface: InternalAuthInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:472](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L472)
+Defined in: [packages/auth/src/types.ts:528](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L528)
 
 Options for [createInternalAuthInterceptor](../functions/createInternalAuthInterceptor.md).
 
@@ -12,23 +12,33 @@ Options for [createInternalAuthInterceptor](../functions/createInternalAuthInter
 
 > `readonly` **internalMethods**: readonly `string`[]
 
-Defined in: [packages/auth/src/types.ts:491](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L491)
+Defined in: [packages/auth/src/types.ts:549](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L549)
 
 Method patterns that are internal (service-to-service). Typically the
 output of `getInternalMethods(services)`. The interceptor enforces the
-trust marker only on these methods; all other methods pass through
-unchanged (no-op).
+trust marker only on these methods. Other methods skip trust verification.
+Declared trust headers are removed on every route.
 
 Patterns: `"Service/Method"`, `"Service/*"`, or `"*"`. Any other pattern, a partial
 wildcard included, throws when the interceptor is created.
 
 ***
 
+### trustHeaders?
+
+> `readonly` `optional` **trustHeaders?**: readonly `string`[]
+
+Defined in: [packages/auth/src/types.ts:539](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L539)
+
+Additional dedicated headers to strip, including names used by wrapped trust sources.
+
+***
+
 ### trustSource
 
-> `readonly` **trustSource**: [`InternalTrustSource`](../type-aliases/InternalTrustSource.md)
+> `readonly` **trustSource**: [`InternalTrustSource`](InternalTrustSource.md)
 
-Defined in: [packages/auth/src/types.ts:481](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L481)
+Defined in: [packages/auth/src/types.ts:537](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L537)
 
 The trust source that authorizes an internal call.
 

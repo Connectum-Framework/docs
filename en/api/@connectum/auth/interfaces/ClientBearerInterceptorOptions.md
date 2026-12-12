@@ -2,7 +2,7 @@
 
 # Interface: ClientBearerInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:683](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L683)
+Defined in: [packages/auth/src/types.ts:737](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L737)
 
 Client-side Bearer token interceptor options.
 
@@ -16,7 +16,7 @@ Client-side Bearer token interceptor options.
 
 > `readonly` **token**: `string` \| (() => `Promise`\<`string`\>)
 
-Defined in: [packages/auth/src/types.ts:695](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L695)
+Defined in: [packages/auth/src/types.ts:749](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L749)
 
 Bearer token value or async factory function.
 

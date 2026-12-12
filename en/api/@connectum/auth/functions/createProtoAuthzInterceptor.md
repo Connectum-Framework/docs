@@ -4,7 +4,7 @@
 
 > **createProtoAuthzInterceptor**(`options?`): `Interceptor`
 
-Defined in: [packages/auth/src/proto/proto-authz-interceptor.ts:138](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/proto-authz-interceptor.ts#L138)
+Defined in: [packages/auth/src/proto/proto-authz-interceptor.ts:147](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/proto-authz-interceptor.ts#L147)
 
 Create a proto-based authorization interceptor.
 
@@ -30,7 +30,13 @@ Authorization decision flow:
 7.  Evaluate programmatic rules   -- unconditional rules work without context
 8.  Fallback: authorize callback  --> requires auth context
 9.  Apply defaultPolicy           --> deny without context = Unauthenticated
+                                   (a method with resource rules is gated instead of denied)
 ```
+
+Every allowing outcome above (3b, 4b, 5, 7, 8 and 9) of a method that declares
+`resources` rules passes the resource gate before the handler: an authenticated caller
+is required, and every rule must be allowed by `resourceAuthorizer`. A denial at steps
+4b, 6, 7 or 8 stays a denial and does not reach the gate.
 
 IMPORTANT: This interceptor MUST run AFTER an authentication interceptor
 in the chain (except for methods marked as `public` in proto options
