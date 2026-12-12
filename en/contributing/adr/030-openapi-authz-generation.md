@@ -10,7 +10,7 @@ docType: adr
 
 Accepted -- 2026-06-23 (reference pattern shipped in the `car-sharing` example; a framework-level CLI command is a follow-up)
 
-For the current overlay format and commands, see [OpenAPI generation](/en/guide/openapi).
+For the current template (`features=connectrpc;protovalidate`) and overlay commands, see [OpenAPI generation](/en/guide/openapi-generation).
 The current example uses `x-connectum-internal` and an `internalToken` security scheme
 for internal methods; the mapping below records the original decision.
 
