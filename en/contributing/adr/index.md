@@ -1,6 +1,6 @@
 ---
 title: Architecture Decision Records
-description: Index of all accepted Architecture Decision Records (ADRs) for the Connectum framework.
+description: Proposed and accepted Architecture Decision Records (ADRs) for the Connectum framework.
 docType: adr-index
 ---
 
@@ -39,6 +39,12 @@ amendment rules are in the [documentation style guide](/en/contributing/document
 | 028 | [Service Catalog](/en/contributing/adr/028-service-catalog) | 2026-06-15; revised 2026-10-09 | Declarative `ctx.call`/`ctx.stream`, `defineService`, sync `RemoteResolver`, split error model, buf codegen |
 | 029 | [Internal Service-to-Service Auth](/en/contributing/adr/029-internal-service-to-service-auth) | 2026-06-21 | First-class `internal` marker distinct from `public`; per-service trust-source interceptor (mesh identity / issuer-bound JWKS) for worker/out-of-process callers |
 | 030 | [OpenAPI generation with proto-authz overlay](/en/contributing/adr/030-openapi-authz-generation) | 2026-06-23 | Generate OpenAPI v3.1 (buf remote plugin) + overlay reading the same `resolveMethodAuth` the runtime uses → contract reflects authz, no drift; reference pattern in `car-sharing`, framework CLI deferred |
+
+## Proposals under evaluation
+
+| # | Title | Date | Summary |
+|---|-------|------|---------|
+| 032 | [Service-owned TypeScript SDKs](/en/contributing/adr/032-service-owned-typescript-sdk) | 2026-12-12 | Compare an installable service contract with direct client generation in a separate consumer |
 
 ## Creating a New ADR
 
