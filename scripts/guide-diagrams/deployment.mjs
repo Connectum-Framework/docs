@@ -570,7 +570,7 @@ export const diagrams = [
                 640,
                 80,
                 'Four RPC kinds',
-                ['unary · server-stream · client-stream · bidirectional', 'All preserve order; break does not cancel a stream'],
+                ['Message order · unary · server-stream · client-stream · bidirectional', 'Response loop: break cancels server-stream and bidi calls'],
                 { topics: topics.inProcess },
             ),
             node(
@@ -580,7 +580,7 @@ export const diagrams = [
                 280,
                 104,
                 'Cooperative cancellation',
-                ['handler observes AbortSignal', 'stop neither waits nor kills work', '1.3 abort / yield: unpublished'],
+                ['handler observes AbortSignal', 'stop neither waits nor kills work', 'abort resumes a parked yield'],
                 { shape: 'state', topics: topics.inProcess },
             ),
             node(

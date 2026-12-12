@@ -90,7 +90,7 @@ A few details are worth knowing:
 - Cleanup that is triggered by a cancellation, a deadline, or the server shutting down runs under the identity of the call it belongs to, even though the signal that triggered it comes from elsewhere.
 - The identity scope replaces only the identity itself. Other `AsyncLocalStorage` values (a trace context, a tenant) are left as the surrounding code set them during iteration, so the in-process caller's own scopes stay visible to the handler; cleanup after a cancellation runs under the values that were active when the stream was created.
 - A listener that the handler registers with `ctx.signal.addEventListener("abort", ...)` runs in the context of whatever raised the abort, not under the call's identity. Capture the identity (`const auth = requireAuthContext()`) before registering the listener and use that variable inside it.
-- Leaving a consumer loop early with `break` is still not a cancellation: the handler stays suspended at its last `yield` until the call ends in another way, as it did before.
+- With Connectum 1.3.0 and ConnectRPC ≥2.3.0, leaving a server-streaming or bidirectional response loop with `break` aborts the handler's signal. A handler parked at `yield` runs its `finally` block. The client interceptor sees normal completion. See [stream cancellation on both transports](/en/guide/production/in-process-transport-details#behavioural-parity-guarantees).
 - A custom interceptor that opens an identity scope itself with `authContextStorage.run(context, () => next(req))` covers only the call that opens the stream. For streaming responses it must also scope every operation on the returned iterator (`next`, `return` and `throw`), as the built-in interceptors do.
 
 ### AuthContext Shape

@@ -115,7 +115,7 @@ test('section maps retain the broader setup, operation and failure topics', () =
         envoy: ['Proto annotations', 'descriptor', 'OpenAPI', 'Listeners', 'REST transcoder', 'Native gRPC', 'Deploy and check'],
         mesh: ['Istio installation', 'Mesh policy', 'sidecar', 'Application policy', 'Telemetry', 'Migration', 'Rollout'],
         architecture: ['process', 'Shared RPC', 'HTTP', 'catalog', 'EventBus', 'telemetry', 'Infrastructure'],
-        'in-process': ['client API', 'In-memory boundary', 'Shared RPC', 'Four RPC kinds', 'cancellation', 'Testing'],
+        'in-process': ['client API', 'In-memory boundary', 'Shared RPC', 'Four RPC kinds', 'break cancels server-stream and bidi calls', 'cancellation', 'abort resumes a parked yield', 'Testing'],
     };
     for (const diagram of diagrams) {
         const visibleText = [...diagram.body.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((match) => match[1]).join(' ');

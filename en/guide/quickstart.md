@@ -67,7 +67,9 @@ name; follow [validation setup](/en/guide/validation-setup) to add one.
 
 ## Add a protected endpoint
 
-After the greeting works, use the optional example below when callers need
+Stop the Greeter server before starting this example. Both use port 5000.
+
+Use the optional example below when callers need
 authentication. It selects auth and observability explicitly. Configure its
 JWKS endpoint, expected issuer and audience; configure telemetry exporters separately.
 
