@@ -1,6 +1,6 @@
 ---
 title: Architecture Decision Records
-description: Index of all accepted Architecture Decision Records (ADRs) for the Connectum framework.
+description: Proposed and accepted Architecture Decision Records (ADRs) for the Connectum framework.
 docType: adr-index
 ---
 
@@ -16,6 +16,12 @@ pages for current setup; measure performance with your service and workload.
 Status is `Proposed`, `Accepted -- YYYY-MM-DD`, or `Accepted -- YYYY-MM-DD; revised -- YYYY-MM-DD`
 when a later dated decision in the same ADR supersedes part of the original. The
 amendment rules are in the [documentation style guide](/en/contributing/documentation-style#adr).
+
+## Proposed ADRs
+
+| # | Title | Date | Summary |
+|---|-------|------|---------|
+| 031 | [Pluggable Server Transports](/en/contributing/adr/031-pluggable-server-transports) | 2026-12-12 | Per-service transport selection and the scope of native Cap’n Proto RPC support |
 
 ## Accepted ADRs
 
