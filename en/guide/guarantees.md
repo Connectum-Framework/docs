@@ -14,14 +14,15 @@ For a first working RPC, follow the [Quickstart](/en/guide/quickstart).
 
 ## Contract and runtime matrix
 
-Source and test links point to [framework revision e5ead83][revision].
+This matrix covers [Connectum 1.3.0](https://github.com/Connectum-Framework/connectum/releases/tag/v1.3.0).
+The linked source and test files at [revision e5ead83][revision] match that release.
 The typing evidence uses generated catalogs and strict TypeScript compilation;
 the other rows use executed RPC or interceptor tests.
 
 | Claim | Enforcing layer and owner | Required setup | What the caller observes | Explicit limit | Source and test evidence |
 |---|---|---|---|---|---|
 | Typed catalog calls | protobuf-es types, Connectum catalog maps, TypeScript checker | Generate and import the catalog; run strict type checking. | Invalid keys, RPC kinds and request shapes produce type errors. | No checking of arbitrary runtime input. | [Generator][catalog-source]; [compile test][catalog-test]; [negative cases][catalog-cases]. |
-| Invalid unary input stays outside the handler. | Protovalidate via ConnectRPC's validation adapter; Connectum chain | Rules, generated descriptors and validation in the effective service chain | `InvalidArgument` with violation details | Rules do not prove application facts such as stock availability. | [Chain][validation-source]; [handler exclusion][validation-test]; [RPC tests][validation-parity]. |
+| When Protovalidate reports a rule violation, the unary handler does not run. | Protovalidate via ConnectRPC's validation adapter and the Connectum chain | Rules, generated descriptors and validation in the effective service chain | `InvalidArgument` with violation details | Only detected violations block the call at this step. Check business conditions such as stock availability separately. | [Chain][validation-source], [handler exclusion][validation-test], [RPC tests][validation-parity]. |
 | Local calls retain server middleware. | ConnectRPC router transport; Connectum chain wiring | Register the service; configure server and local client chains separately. | Ordered server wrappers and propagated client headers; configured validation still rejects. | No TCP, TLS, proxy or wire checks. | [Local][local-source]; [HTTP][http-source]; [order tests][middleware-test]; [error tests][validation-parity]. |
 | Stream abort signals the handler and releases a generator parked at `yield`. | ConnectRPC cancellation; Connectum stream cleanup | Pass an abort signal; put cooperative cleanup in `finally`. | Caller sees `Canceled`; tested server-stream and bidi handlers run `finally` once. | Pending iterator work must settle; no forced stop or rollback. | [Cleanup][cancel-source]; [local][local-source]; [HTTP][http-source]; [abort tests][cancel-test]. |
 
@@ -31,15 +32,16 @@ Catalog typing covers the [tested nested fields, map values and oneof cases][cat
 Regenerate catalogs after changing contracts. The TypeScript checks do not
 establish business correctness.
 
-`createServer()` defaults to an empty interceptor chain. Explicitly install
+`createServer()` defaults to an empty list of application interceptors. Install
 `createDefaultInterceptors()` to get error handling and validation; timeout,
 bulkhead, circuit breaker, retry, fallback and serializer behavior are opt-in.
 See [chain composition](/en/guide/interceptors/built-in) and the
-[default-chain tests][validation-test]. Authentication also requires configured
-identity verification and authorization; it does not follow from core server
-creation or proto-first development. See [Auth](/en/guide/auth).
+[default-chain tests][validation-test]. Configure authentication to verify
+identity and authorization to decide which methods that identity may call.
+The default chain does neither. See [Auth](/en/guide/auth).
 
-`validation: false` disables request validation. With validation installed,
+`createDefaultInterceptors({ validation: false })` omits the validation
+interceptor from that chain. With validation installed,
 constraint errors carry `buf.validate.Violations` details, as checked by the
 [RPC tests][validation-parity]. A service-level `interceptors` array replaces
 the server-level chain; include every required policy in that array.

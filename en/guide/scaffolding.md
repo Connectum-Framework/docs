@@ -16,6 +16,8 @@ For a guided first RPC and a rejected invalid request, follow the
 when you want the initial files generated for you. Its sample greeting has no
 validation rule on the name; add constraints through [Validation](/en/guide/validation-setup).
 
+If the tutorial server is still running, stop it first. Both examples use port 5000.
+
 ```bash
 npx @connectum/cli init my-service --yes
 cd my-service

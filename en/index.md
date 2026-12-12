@@ -22,6 +22,8 @@ import { greeterService } from './services/greeterService.ts';
 const server = createServer({
   services: [greeterService],
   port: 5000,
+  allowHTTP1: false,
+  readMaxBytes: 1024 * 1024,
   protocols: [Healthcheck({ httpEnabled: true }), Reflection()],
   interceptors: createDefaultInterceptors(),
   shutdown: { autoShutdown: true },

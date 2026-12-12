@@ -10,6 +10,12 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const home = read('.vitepress/theme/components/HomePage.vue');
 
+test('the static Greeter example accepts plaintext grpcurl calls and limits request size', () => {
+    const example = read('en/index.md');
+    assert.match(example, /^\s*allowHTTP1: false,/m);
+    assert.match(example, /^\s*readMaxBytes: 1024 \* 1024,/m);
+});
+
 test('the landing introduces the stack, code and deployment before goals, lifecycle and the unchanged module grid', () => {
     const template = home.slice(home.indexOf('<template>'));
     const markers = ['home-hero', 'home-ecosystem', 'home-example', '<HomeDeployments', 'home-intents', 'home-lifecycle', 'home-modules', 'home-resources'];

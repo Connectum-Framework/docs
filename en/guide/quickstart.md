@@ -19,6 +19,10 @@ types, write a typed handler and run the service. Verify a greeting, then send a
 empty name and observe `InvalidArgument`. This path needs no broker, identity
 provider or telemetry backend.
 
+The responses below were checked with the published Connectum 1.3.0 packages
+from npm. The tutorial uses unpinned install commands, so a fresh install can
+resolve newer versions.
+
 Install Node.js ≥25.2.0 and [grpcurl](https://github.com/fullstorydev/grpcurl#installation)
 before starting. The tutorial installs Buf and the code generator with the project.
 Select Node.js and npm in the tutorial's tabs and keep those selections throughout.

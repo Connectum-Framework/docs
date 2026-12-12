@@ -58,9 +58,10 @@ After the first RPC, add a capability when your service needs it:
   identity verifier and an authorization policy. For JWTs, configure a verification
   key or JWKS endpoint and the expected issuer and audience for your tokens.
   The framework does not supply a login service.
-- To publish and consume events, connect [`@connectum/events`](/en/guide/events)
+- To exchange events between processes, connect [`@connectum/events`](/en/guide/events)
   to a [broker adapter](/en/guide/events/adapters). Supply a running broker,
-  connection settings and protobuf event descriptors.
+  connection settings and protobuf event descriptors. For tests in one process,
+  `MemoryAdapter()` works without a broker.
 - To collect traces, metrics and logs, add [`@connectum/otel`](/en/guide/observability)
   and configure exporters. Sending telemetry to a backend requires a reachable
   collector or backend; console output can be used locally.
