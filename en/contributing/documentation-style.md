@@ -80,8 +80,16 @@ node scripts/update-guide-preservation.mjs
 pnpm guide:test
 ```
 
-Use `--release-baseline <full-commit-SHA>` only to select another reviewed
-release.
+The `--release-baseline` option overrides the commit for one run and writes
+the fixtures. Use a disposable checkout to try a different commit.
+
+To adopt a new reviewed release, set `reviewedRelease` in
+`scripts/update-guide-preservation.mjs` and the explicit baseline argument
+in `tests/guide/preservation-updater.test.mjs` to the same full commit SHA.
+Check the wording replacements against that release. Run the sequence above
+without an override and review the changes to `tests/guide/preserved-sections.json`
+and `tests/guide/release-target-edits.json` before committing them with both
+SHA updates. The test compares the default and explicit runs with those files.
 
 The first page of each Guide sidebar topic teaches one idea before asking the
 reader to configure it. Keep its opening understandable without following an
