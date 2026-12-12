@@ -4,7 +4,7 @@
 
 > **createInternalAuthInterceptor**(`options`): `Interceptor`
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:91](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L91)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:93](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L93)
 
 Create an internal (service-to-service) authentication interceptor.
 
@@ -23,8 +23,10 @@ rejected as `Unauthenticated`.
 The interceptor removes declared trust headers on every route. Built-in sources
 declare their configured names. For wrappers and custom sources, set `trustHeaders`.
 Use dedicated names distinct from user credentials. Run JWT authentication first,
-then this interceptor and proto authorization. Ingress must still strip untrusted
-markers before injecting a verified identity.
+then this interceptor and proto authorization. Include both `getPublicMethods(services)`
+and `getInternalMethods(services)` in JWT `skipMethods`. Pass the internal methods
+as `internalMethods` here so calls with only internal credentials reach their verifier.
+Ingress must still strip untrusted markers before injecting a verified identity.
 
 ## Parameters
 

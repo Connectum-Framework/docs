@@ -4,7 +4,7 @@
 
 > **meshIdentityTrust**(`options`): [`InternalTrustSource`](../interfaces/InternalTrustSource.md)
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:170](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L170)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:172](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L172)
 
 Trust source that verifies a mesh-forwarded peer identity against an
 allow-list (ADR-029 option (a) — production default, inherently per-service).

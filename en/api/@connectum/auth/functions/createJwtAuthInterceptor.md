@@ -64,7 +64,7 @@ When `propagatedClaims` is present and is not an array of non-empty strings
 
 ## Throws
 
-When a `claimsMapping` field is not a non-empty string, a non-empty array of non-empty strings or a function
+When a defined `claimsMapping` field is neither a string, a non-empty array of non-empty strings nor a function. An empty string leaves that field unmapped.
 
 ## Throws
 
