@@ -2,7 +2,7 @@
 
 # Interface: AuthzInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:342](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L342)
+Defined in: [packages/auth/src/types.ts:368](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L368)
 
 Authorization interceptor options
 
@@ -12,7 +12,7 @@ Authorization interceptor options
 
 > `optional` **authorize?**: (`context`, `req`) => `boolean` \| `Promise`\<`boolean`\>
 
-Defined in: [packages/auth/src/types.ts:365](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L365)
+Defined in: [packages/auth/src/types.ts:391](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L391)
 
 Programmatic authorization callback.
 Called after rule evaluation if no rule matched,
@@ -50,7 +50,7 @@ Request info (service and method names)
 
 > `optional` **defaultPolicy?**: [`AuthzEffect`](../type-aliases/AuthzEffect.md)
 
-Defined in: [packages/auth/src/types.ts:348](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L348)
+Defined in: [packages/auth/src/types.ts:374](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L374)
 
 Default policy when no rule matches. Exactly `"allow"` or `"deny"`; any other value
 (`"Deny"`, `""`, `null`) makes the factory throw instead of being read as allow.
@@ -67,7 +67,7 @@ Default policy when no rule matches. Exactly `"allow"` or `"deny"`; any other va
 
 > `optional` **rules?**: [`AuthzRule`](AuthzRule.md)[]
 
-Defined in: [packages/auth/src/types.ts:354](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L354)
+Defined in: [packages/auth/src/types.ts:380](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L380)
 
 Declarative authorization rules.
 Evaluated in order; first matching rule wins.
@@ -78,7 +78,7 @@ Evaluated in order; first matching rule wins.
 
 > `optional` **skipMethods?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:372](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L372)
+Defined in: [packages/auth/src/types.ts:398](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L398)
 
 Methods to skip authorization for. The catch-all `"*"` is refused (creation throws);
 `"*"` remains valid in the `methods` of a rule.

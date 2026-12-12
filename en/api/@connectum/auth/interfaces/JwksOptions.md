@@ -2,7 +2,7 @@
 
 # Interface: JwksOptions
 
-Defined in: [packages/auth/src/types.ts:195](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L195)
+Defined in: [packages/auth/src/types.ts:197](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L197)
 
 Refresh and timeout settings of the remote key set behind `jwksUri`.
 
@@ -15,7 +15,7 @@ which is listed with it. All durations are in milliseconds.
 
 > `readonly` `optional` **cacheMaxAge?**: `number`
 
-Defined in: [packages/auth/src/types.ts:214](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L214)
+Defined in: [packages/auth/src/types.ts:216](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L216)
 
 Longest time the cached key set is used before it is fetched again. A key removed from the
 identity provider can keep verifying until the next fetch, at the latest until the cache expires (a
@@ -35,7 +35,7 @@ missing key still triggers a fetch once the cooldown has passed).
 
 > `readonly` `optional` **cooldownDuration?**: `number`
 
-Defined in: [packages/auth/src/types.ts:205](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L205)
+Defined in: [packages/auth/src/types.ts:207](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L207)
 
 Time after a successful fetch during which a token signed with a key that is not in the cached
 key set does NOT trigger another fetch. Such a token ends with `Unauthenticated` for this long
@@ -56,7 +56,7 @@ stream of requests to the identity provider).
 
 > `readonly` `optional` **timeoutDuration?**: `number`
 
-Defined in: [packages/auth/src/types.ts:220](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L220)
+Defined in: [packages/auth/src/types.ts:222](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L222)
 
 Time after which a request for the key set is aborted. Every request that needs the fetch ends
 with `Unauthenticated` when it expires. A whole number from 1 to 2147483647 (the longest Node.js timer).

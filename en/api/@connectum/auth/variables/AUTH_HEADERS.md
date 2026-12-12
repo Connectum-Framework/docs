@@ -4,7 +4,7 @@
 
 > `const` **AUTH\_HEADERS**: `object`
 
-Defined in: [packages/auth/src/types.ts:49](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L49)
+Defined in: [packages/auth/src/types.ts:51](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L51)
 
 Standard header names for auth context propagation.
 

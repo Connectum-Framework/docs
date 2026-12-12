@@ -98,7 +98,9 @@ test('interceptors expose focused guides while preserving custom, filtering and 
 });
 
 test('compatibility routes have captured fragments, no duplicate prose and no redirect chains', () => {
-    assert.equal(documentationRedirects.length, 20);
+    assert.equal(documentationRedirects.length, 21);
+    const trust = findRedirect('/en/api/@connectum/auth/type-aliases/InternalTrustSource');
+    assert.equal(redirectTarget(trust, '#header'), '/en/api/@connectum/auth/interfaces/InternalTrustSource#header');
     for (const entry of documentationRedirects) {
         const source = read(fileFor(entry.from));
         assert.match(source, /docType: compatibility/);

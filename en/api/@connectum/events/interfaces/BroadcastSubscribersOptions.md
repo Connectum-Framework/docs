@@ -35,7 +35,7 @@ Shared per-bus wait after the drain abort (ms); unbounded when unset.
 
 > `readonly` `optional` **drainPublishTimeout?**: `number`
 
-Defined in: [packages/events/src/broadcast.ts:52](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L52)
+Defined in: [packages/events/src/broadcast.ts:54](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L54)
 
 Shared per-bus opt-in publish drain budget at `stop()` (ms). Since 1.3.0.
 
@@ -71,6 +71,26 @@ Shared observer of what each bus's shutdown gave up on.
 
 ***
 
+### onStopped?
+
+> `readonly` `optional` **onStopped?**: (`summary`) => `void` \| `Promise`\<`void`\>
+
+Defined in: [packages/events/src/broadcast.ts:52](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L52)
+
+Called separately for each subscriber that completes shutdown.
+
+#### Parameters
+
+##### summary
+
+[`EventBusStopSummary`](../types/interfaces/EventBusStopSummary.md)
+
+#### Returns
+
+`void` \| `Promise`\<`void`\>
+
+***
+
 ### reactors
 
 > `readonly` **reactors**: [`BroadcastReactor`](BroadcastReactor.md)[]
@@ -85,6 +105,6 @@ The independent reactors — each becomes its own EventBus with its own group.
 
 > `readonly` `optional` **signal?**: `AbortSignal`
 
-Defined in: [packages/events/src/broadcast.ts:54](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L54)
+Defined in: [packages/events/src/broadcast.ts:56](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L56)
 
 Shared abort signal for graceful shutdown.

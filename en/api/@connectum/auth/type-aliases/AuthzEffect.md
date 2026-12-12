@@ -4,6 +4,6 @@
 
 > **AuthzEffect** = *typeof* [`AuthzEffect`](../variables/AuthzEffect.md)\[keyof *typeof* [`AuthzEffect`](../variables/AuthzEffect.md)\]
 
-Defined in: [packages/auth/src/types.ts:72](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L72)
+Defined in: [packages/auth/src/types.ts:74](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L74)
 
 Authorization rule effect

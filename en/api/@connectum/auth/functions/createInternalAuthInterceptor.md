@@ -4,14 +4,14 @@
 
 > **createInternalAuthInterceptor**(`options`): `Interceptor`
 
-Defined in: [packages/auth/src/internal-auth-interceptor.ts:99](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L99)
+Defined in: [packages/auth/src/internal-auth-interceptor.ts:93](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/internal-auth-interceptor.ts#L93)
 
 Create an internal (service-to-service) authentication interceptor.
 
 For methods matched by `internalMethods`, the configured `trustSource`
 authorizes the call and sets an `AuthContext`. A trust source returning
 `null` (or throwing) is rejected as `Code.Unauthenticated`. Non-internal
-methods are a no-op pass-through.
+methods skip trust verification and continue with declared headers removed.
 
 MUST run BEFORE `createProtoAuthzInterceptor`: the internal interceptor
 populates the `AuthContext` that proto-authz's `internal` rule consumes.
@@ -20,14 +20,13 @@ here: with this interceptor missing from the chain, or not covering the method i
 `internalMethods`, an identity from any other interceptor (an end-user JWT) is
 rejected as `Unauthenticated`.
 
-Each trust-source factory strips its own trust header after extraction on the
-internal path (accept and reject), to prevent a spoofed marker from being
-propagated downstream. NOTE: for NON-internal methods this interceptor is a
-pure pass-through and does NOT strip any trust headers — a request to a
-`public`/gated method carrying a forged identity header passes through
-untouched. In the supported deployments the mesh sidecar (or an upstream
-gateway) terminates the trust boundary and scrubs these headers on every
-route; do not rely on this interceptor to sanitize non-internal routes.
+The interceptor removes declared trust headers on every route. Built-in sources
+declare their configured names. For wrappers and custom sources, set `trustHeaders`.
+Use dedicated names distinct from user credentials. Run JWT authentication first,
+then this interceptor and proto authorization. Include both `getPublicMethods(services)`
+and `getInternalMethods(services)` in JWT `skipMethods`. Pass the internal methods
+as `internalMethods` here so calls with only internal credentials reach their verifier.
+Ingress must still strip untrusted markers before injecting a verified identity.
 
 ## Parameters
 
