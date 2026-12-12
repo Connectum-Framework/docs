@@ -58,11 +58,15 @@ For example, after [configuring Protovalidate](/en/guide/validation), import
 message StartTripRequest {
   reserved 1;
   reserved "user_id";
-  string vehicle_id = 2 [(buf.validate.field).string.min_len = 1];
+  string vehicle_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
 }
 ```
 
-The generated schema for `vehicleId` includes `minLength: 1`. The plugin can
+The generated request schema lists `vehicleId` in `required` so clients cannot
+omit it. The property also has `minLength: 1` to reject an empty string. The plugin can
 describe some rules, such as `string.not_contains`, only in prose. Keep the
 validation interceptor enabled to enforce the full contract on the server.
 
