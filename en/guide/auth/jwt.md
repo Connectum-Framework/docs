@@ -90,17 +90,125 @@ A short window has a cost. `cooldownDuration: 0` makes every token with an unkno
 
 ### Errors and Skipped Methods
 
-A token that fails verification (bad signature, wrong issuer or audience, expired, no `exp`) ends the call with `Unauthenticated` and the fixed text `Authentication failed`; the text of the verification error is not sent to the client. A valid token whose subject is missing, an empty string or not a string (a number, a boolean, an object) fails with `JWT missing subject claim`; the subject is `claimsMapping.subject` when it names a string claim, and `sub` otherwise. For the generic `createAuthInterceptor`, a `ConnectError` thrown by `verifyCredentials` is the exception: it reaches the client unchanged, so write its text for the client. `verifyCredentials` must also return a complete `AuthContext` (string `subject` and `type`, arrays `roles` and `scopes` of at most 8192 strings and without holes, an object `claims`); `null`, `undefined`, `false`, `{}` or a result with a missing or mistyped field ends the call with `Unauthenticated` and the text `Authentication failed`, with or without `propagateHeaders`, and is never cached.
+A token that fails verification (bad signature, wrong issuer or audience, expired, no `exp`) ends the call with `Unauthenticated` and the fixed text `Authentication failed`; the text of the verification error is not sent to the client. A valid token whose subject is missing, an empty string or not a string (a number, a boolean, an object) fails with `JWT missing subject claim`; the subject is `claimsMapping.subject` when it names a string claim, and `sub` otherwise (from 1.4.0 a mapped subject never falls back to `sub`; see [Subject and name](#subject-and-name)). For the generic `createAuthInterceptor`, a `ConnectError` thrown by `verifyCredentials` is the exception: it reaches the client unchanged, so write its text for the client. `verifyCredentials` must also return a complete `AuthContext` (string `subject` and `type`, arrays `roles` and `scopes` of at most 8192 strings and without holes, an object `claims`); `null`, `undefined`, `false`, `{}` or a result with a missing or mistyped field ends the call with `Unauthenticated` and the text `Authentication failed`, with or without `propagateHeaders`, and is never cached.
 
 `skipMethods` takes exact methods and `Service/*` patterns. The catch-all `'*'` is refused when the interceptor is created, because it would switch authentication off for every method; to disable the interceptor, do not register it. Any other pattern, such as `Service/Read*`, is refused too: it matches nothing.
 
 ## Map roles and scopes with `claimsMapping`
 
-`claimsMapping.roles` reads an array and keeps only its string elements. A missing claim, a string, or any other non-array value gives the caller an empty role list without an error. `claimsMapping.scopes` accepts a space-separated string or an array. For an array, it keeps only the strings.
+`claimsMapping` names the claims that become the caller's subject, name, roles and scopes.
+
+### Before 1.4.0
+
+Each field is a dot path. `claimsMapping.roles` reads an array and keeps only its string elements. A missing claim, a string, or any other non-array value gives the caller an empty role list without an error. `claimsMapping.scopes` accepts a space-separated string or an array. For an array, it keeps only the strings.
 
 Each dot in a mapping path starts a new key. For example, `realm_access.roles` reads the `roles` field inside `realm_access`. A literal dot in a claim name cannot be escaped, so a path cannot address an Auth0 claim named `https://example.com/roles`.
 
-For other claim shapes, use `createAuthInterceptor` with a custom `verifyCredentials`. ZITADEL's generic roles claim describes the client application's project. This example reads the claim for the protected project and keeps each role granted in the configured organization. [ZITADEL reserved claims](https://zitadel.com/docs/apis/openidoauth/claims#reserved-claims)
+### From 1.4.0
+
+::: warning Requires @connectum/auth 1.4.0
+The mapping forms, `claimKeys`, `claimList`, the claim-shape errors, `typ` and `acceptToken` below ship in 1.4.0. A 1.3.0 server accepts only a dot path in each field. Upgrading changes some results, so read [Identity mapping in 1.4](/en/migration/auth-identity#identity-mapping-in-1-4) first.
+:::
+
+An empty string leaves a field unmapped. For example, `claimsMapping.roles: ""` reads no roles. To map `subject`, `name`, `roles` or `scopes`, choose one of these three forms.
+
+| Form | Example | Use it for |
+|---|---|---|
+| Dot path | `'realm_access.roles'` | A claim at a fixed place, whose names contain no dots |
+| Array of segments | `['https://example.com/roles']` | A claim whose own name contains dots, colons or slashes. Each entry is one literal key and is never split |
+| Function of the claims | `claimKeys('roles')`, or your own `(claims) => string[]` | A claim that is not a list of strings |
+
+A function must be synchronous and free of side effects: it receives the verified claims and returns the value the field reads. A returned promise is not a value, and the call is refused with `Unauthenticated`; a rejected promise is handled, so it does not surface as an unhandled rejection. A function that throws ends the call with `Unauthenticated: Invalid identity claim: roles: mapping function failed`; the thrown error stays in the cause and is not sent.
+
+Two readers cover the claim shapes that a path cannot:
+
+```typescript
+import { claimKeys, claimList, createJwtAuthInterceptor } from '@connectum/auth';
+
+const jwtAuth = createJwtAuthInterceptor({
+  jwksUri: 'https://auth.example.com/.well-known/jwks.json',
+  issuer: 'https://auth.example.com/',
+  audience: 'my-api',
+  claimsMapping: {
+    // { "admin": {...}, "editor": {...} } becomes ['admin', 'editor']
+    roles: claimKeys(['https://example.com/role-map']),
+    // "read,write" becomes ['read', 'write']
+    scopes: claimList('permissions', { separator: ',' }),
+  },
+});
+```
+
+`claimKeys(path)` reads the keys of an object, or the union of the keys of an array of objects, in order of first appearance. `claimList(path, { separator })` splits a string on a string or regular expression and trims the parts. A regular expression may hold capture groups; the text is split at the matches, and what a group matched is not a part. `normalizeList`, `resolvePath`, `IdentityMappingError` and the types `ClaimPath`, `ClaimMapper`, `ClaimsMapping` and `MappedField` are exported, so a function can be composed from them.
+
+#### Accepted shapes
+
+A `roles` or `scopes` claim is read as a list of strings when it is one of these:
+
+- an array whose entries are all strings;
+- a string, split on any whitespace, with empty parts dropped. A single role string is therefore one role;
+- absent, or JSON `null`: an empty list.
+
+Any other value is refused. That covers an object, a number, a boolean, and an array that holds a non-string. The call ends with `Unauthenticated`, and the handler does not run:
+
+```text
+Invalid identity claim: roles at ["https://example.com/roles"]: expected string list, got an object
+```
+
+The message names the field and the claim path and says what kind of value it found. It never contains the value, because claims can be personal data. A mapping function reports no path. A claim that gives an empty list is not an error, so an absent roles claim still authenticates the caller with no roles.
+
+Without a `scopes` mapping, the interceptor reads the standard `scope` claim by the same rule. With a `scopes` mapping, only the mapped claim is read: if it is absent, the caller has no scopes, and `scope` is not consulted. A scopes string is split on any whitespace, not only on the space character.
+
+#### Subject and name
+
+A mapped `subject` is the only source of the subject. If the claim is missing, is not a string, or is an empty string, the call ends with `Unauthenticated: JWT missing subject claim`, and the interceptor does not fall back to `sub`. Without a `subject` mapping, `sub` is read. A mapped `name` is the only source of the name too: when the mapped claim is absent or not a string, the caller has no name and the standard `name` claim is not read. A wrong display name does not fail the call. Without a `name` mapping, the standard `name` claim is read.
+
+#### Creation-time checks
+
+A mapping that can never work throws a `TypeError` that names the factory and the field when the interceptor is created: an empty array, an empty segment, or a value that is neither a string, an array of strings, nor a function. A `claimsMapping` that is not an object (an array, `null`, a string or a number) throws the same way; leave it out, or pass `undefined`, for no mapping. An empty string still means "not mapped".
+
+#### Find the claim shape
+
+Decode a real token and look at the claim before you write the mapping. A mapping that names a claim of another shape now fails the call. When the roles are not used by any authorization rule, remove the `roles` mapping.
+
+## Tell an access token from an ID token
+
+::: warning Requires @connectum/auth 1.4.0
+`typ` and `acceptToken` are new in 1.4.0. Both are off by default, so nothing changes until you set one.
+:::
+
+Signature, issuer, audience and expiry show that a token is genuine, not that it is the kind of token your API expects. A ZITADEL ID token passed `createJwtAuthInterceptor` as an access token on 1.3.0 in a test run: both tokens share the signing key and the issuer, and with the project audience scope both carry the project in `aud`. [ZITADEL claims](https://zitadel.com/docs/apis/openidoauth/claims)
+
+Two options close that gap:
+
+- `typ` is the expected JOSE header type, checked by `jose` after the signature. Use `'at+jwt'` for a provider that issues RFC 9068 access tokens.
+- `acceptToken(claims, header)` runs after signature, issuer, audience and expiry have passed, and before the claims are mapped. Only the literal `true` accepts the token. A truthy value, a returned promise, or a throw ends the call with `Unauthenticated: Authentication failed`, and the message of the thrown error is not sent. A returned promise is not awaited and cannot accept a token; if it rejects, the rejection is handled and does not surface as an unhandled rejection.
+
+For a provider that issues RFC 9068 access tokens, set `typ`:
+
+```typescript
+const jwtAuth = createJwtAuthInterceptor({
+  jwksUri: 'https://auth.example.com/.well-known/jwks.json',
+  issuer: 'https://auth.example.com/',
+  audience: 'my-api',
+  typ: 'at+jwt',
+});
+```
+
+For a provider that marks the kind in a claim, write the rule in `acceptToken`. The function receives the verified claims and the JOSE header. This one accepts only tokens that carry `token_use: 'access'`:
+
+```typescript
+const jwtAuth = createJwtAuthInterceptor({
+  jwksUri: 'https://auth.example.com/.well-known/jwks.json',
+  issuer: 'https://auth.example.com/',
+  acceptToken: (claims) => claims.token_use === 'access',
+});
+```
+
+A `typ` that is not a non-empty string, or an `acceptToken` that is not a function, throws a `TypeError` when the interceptor is created. The function is synchronous. Providers differ in what separates the two kinds. Each recipe in [Read identities from providers and gateways](/en/guide/auth/identity-recipes) gives the rule its provider documents, and says so when a provider documents none.
+
+## Custom verification before 1.4.0
+
+On 1.3.0, claims of other shapes need `createAuthInterceptor` with a custom `verifyCredentials`. ZITADEL's generic roles claim describes the client application's project. This example reads the claim for the protected project and keeps each role granted in the configured organization. [ZITADEL reserved claims](https://zitadel.com/docs/apis/openidoauth/claims#reserved-claims)
 
 Set the issuer, protected project ID (`audience`) and organization ID for your deployment. Request `urn:zitadel:iam:org:project:id:{projectId}:aud` to include the protected project in the token audience. The client must also request `urn:zitadel:iam:org:projects:roles` to include the project roles claim, without which the example maps no roles. [ZITADEL reserved scopes](https://zitadel.com/docs/apis/openidoauth/scopes#reserved-scopes)
 
@@ -143,6 +251,42 @@ const auth = createAuthInterceptor({
 ```
 
 If a ZITADEL JWT access token omits `scope`, the empty scope list fails any check for a required scope, so use token introspection to read the granted scopes. [ZITADEL #12180](https://github.com/zitadel/zitadel/pull/12180) · [Introspection response](https://zitadel.com/docs/apis/openidoauth/endpoints#successful-introspection-response)
+
+### The same ZITADEL setup from 1.4.0
+
+With 1.4.0 the same rules fit `createJwtAuthInterceptor`. The issuer, audience, scopes and organization are those of the example above. The roles mapping is a function, because ZITADEL sends roles as an object keyed by role name, or as an array that holds that object, and the organization filter needs the grants below each role. `acceptToken` repeats the `jti` and `auth_time` rule. The interceptor reads `scope` by itself, so no `scopes` mapping is needed.
+
+```typescript
+import { createJwtAuthInterceptor } from '@connectum/auth';
+
+const issuer = 'https://login.example.com';
+const projectId = 'my-project-id';
+const organizationId = 'my-org-id';
+
+const auth = createJwtAuthInterceptor({
+  jwksUri: new URL('/oauth/v2/keys', issuer).href,
+  issuer,
+  audience: projectId,
+  acceptToken: (claims) => typeof claims.jti === 'string' && claims.auth_time === undefined,
+  claimsMapping: {
+    roles: (claims) => {
+      const claim = claims[`urn:zitadel:iam:org:project:${projectId}:roles`];
+      const roles = new Set<string>();
+      for (const roleMap of Array.isArray(claim) ? claim : [claim]) {
+        if (!roleMap || typeof roleMap !== 'object' || Array.isArray(roleMap)) continue;
+        for (const [role, grants] of Object.entries(roleMap)) {
+          if (grants && typeof grants === 'object' && !Array.isArray(grants) && Object.hasOwn(grants, organizationId)) {
+            roles.add(role);
+          }
+        }
+      }
+      return [...roles];
+    },
+  },
+});
+```
+
+When you do not filter by organization, ``roles: claimKeys([`urn:zitadel:iam:org:project:${projectId}:roles`])`` returns every role name. With `claimKeys`, a ZITADEL token without the roles claim gives no roles and still authenticates, and a token whose roles claim holds a string or a number is refused with `Unauthenticated`. The function above skips such a value instead, so the caller gets no roles.
 
 ## HMAC Secret
 
@@ -235,6 +379,7 @@ If an intentionally public RPC still needs a token, check authentication
 ## Related
 
 - [Auth Overview](/en/guide/auth) -- all authentication strategies
+- [Identity providers and gateways](/en/guide/auth/identity-recipes) -- claim and header recipes
 - [Authorization](/en/guide/auth/authorization) -- RBAC rules and programmatic authorization
 - [Auth Context](/en/guide/auth/context) -- accessing identity in handlers
 - [@connectum/auth](/en/guide/auth) -- Package Guide
