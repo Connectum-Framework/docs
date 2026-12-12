@@ -80,8 +80,9 @@ node scripts/update-guide-preservation.mjs
 pnpm guide:test
 ```
 
-The `--release-baseline` option overrides the commit for one run and writes
-the fixtures. Use a disposable checkout to try a different commit.
+The `--release-baseline <full-commit-SHA>` option requires a 40-character
+commit SHA. It overrides the commit for one run and writes the fixtures.
+Use a disposable checkout to try a different commit.
 
 To adopt a new reviewed release, set `reviewedRelease` in
 `scripts/update-guide-preservation.mjs` and the explicit baseline argument
