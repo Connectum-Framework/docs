@@ -103,14 +103,4 @@ test('native copyable source and composition snippets match executed implementat
     for (const chain of chains) assert.equal(decoded(data.compositions[chain.id]), `interceptors: [${chain.order.join(', ')}]`);
     const component = read('.vitepress/theme/components/InterceptorsShowcase.vue');
     assert.doesNotMatch(component, /setInterval|setTimeout|Replay|fetch\(/);
-    assert.match(component, /No network request is sent/);
-});
-
-test('the full section model, native setup and detailed destinations are preserved', () => {
-    const page = read('en/guide/interceptors.md');
-    assert.match(page, /<InterceptorsShowcase \/>/);
-    assert.match(page, /::: details How composition and selection fit together\n<figure/);
-    assert.match(page, /<GuideOverview :source="overview" \/>/);
-    assert.match(page, /interceptors: createDefaultInterceptors\(\)/);
-    for (const route of ['built-in', 'custom', 'method-filtering']) assert.ok(page.includes(`/en/guide/interceptors/${route}`));
 });

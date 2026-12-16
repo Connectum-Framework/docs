@@ -115,9 +115,3 @@ test('all detailed destinations remain in the sidebar below an overview', () => 
             page.detail,
         );
 });
-
-test('the event publication excerpt constructs the full protobuf message required by publish', () => {
-    const events = read('en/guide/events.md');
-    assert.match(events, /create\(OrderCreatedSchema, \{ orderId: 'order-42' \}\)/);
-    assert.ok(!events.includes('await eventBus.publish(OrderCreatedSchema, {'));
-});

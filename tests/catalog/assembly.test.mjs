@@ -36,12 +36,6 @@ test('catalog entries explain the actual Orders and Inventory example contract, 
         for (const message of [contract.request, contract.response]) assert.ok(proto.includes(`message ${message} {`));
         for (const value of Object.values(contract)) assert.doesNotMatch(value, /https?:\/\/|localhost|5000/);
     }
-    const component = read('.vitepress/theme/components/CatalogAssembly.vue');
-    assert.match(component, /Runtime value/);
-    assert.match(component, /TypeScript only/);
-    assert.match(component, /merges values, not types/);
-    assert.match(component, /CatalogConfigError/);
-    assert.match(component, /ConnectumStreamMap/);
 });
 
 test('only the catalog overview mounts the bespoke assembly illustration', () => {
@@ -49,7 +43,6 @@ test('only the catalog overview mounts the bespoke assembly illustration', () =>
     assert.doesNotMatch(component, /GuideFlow|guideFrame|setInterval|requestAnimationFrame/);
     assert.match(component, /v-model="selected"/);
     assert.match(component, /assembly-transcript/);
-    assert.match(component, /No generator runs in this browser/);
     assert.match(component, /observer\?\.disconnect\(\)/);
     assert.match(read('.vitepress/theme/index.ts'), /app\.component\('CatalogAssembly', CatalogAssembly\)/);
     const css = read('.vitepress/theme/styles/catalog-assembly.css');

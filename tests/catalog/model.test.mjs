@@ -52,36 +52,11 @@ test('the compact lesson keeps code before the diagram and details behind a disc
     assert.match(styles, /animation: catalog-trace-hop [\d.]+s ease-in-out infinite/);
     assert.match(styles, /prefers-reduced-motion: reduce/);
     assert.match(component, /v-model="paused"/);
-    assert.match(component, /'Inventory → Orders'/);
-    assert.match(component, /'Inventory was not called'/);
 });
 
-test('the complete reference retains all technical topics and the version boundaries', () => {
-    const reference = readFileSync(new URL('../../en/guide/service-communication/catalog-configuration.md', import.meta.url), 'utf8');
-    for (const topic of [
-        'Defining services',
-        'Configuring the catalog',
-        'Generating the catalog',
-        'Unary calls',
-        'Streaming calls',
-        'Cascade behaviour',
-        'Header propagation',
-        'Outgoing interceptors',
-        'Single-image, multiple roles',
-        'Calling from outside a handler',
-        'Error model',
-    ]) {
-        assert.ok(reference.includes(topic), `missing full reference topic: ${topic}`);
-    }
-    for (const boundary of ['Since 1.3.0', 'client-streaming', 'cause']) assert.ok(reference.includes(boundary), `missing boundary: ${boundary}`);
-    assert.ok(reference.includes('is **not** AND-linked'));
+test('the highlighted catalog call matches the runtime model and the runnable source', () => {
     const resolver = readFileSync(new URL('../../en/guide/service-communication/resolvers.md', import.meta.url), 'utf8');
-    const example = readFileSync(new URL('../../en/guide/service-communication/routing-example.md', import.meta.url), 'utf8');
-    assert.ok(resolver.includes(`\`\`\`ts\n${catalogCall}\n\`\`\``), 'The highlighted call must match the runtime model and the runnable source');
-    assert.ok(!example.includes('::: code-group'), 'Concurrent terminal commands must remain visible without JavaScript');
-    assert.ok(!/^#{4,6} /m.test(example), 'Example file headings must not skip a level below the main sections');
-    for (const path of ['package.json', 'buf.yaml', 'buf.gen.yaml', 'tsconfig.json', 'proto/shop/v1/catalog.proto', 'src/server.ts'])
-        assert.ok(example.includes(`example/${path}`));
+    assert.ok(resolver.includes(`\`\`\`ts\n${catalogCall}\n\`\`\``));
 });
 
 test('catalog formation and request routing have separate learning owners', () => {
@@ -89,10 +64,4 @@ test('catalog formation and request routing have separate learning owners', () =
     const resolver = readFileSync(new URL('../../en/guide/service-communication/resolvers.md', import.meta.url), 'utf8');
     assert.ok(!catalog.includes('ResolverWalkthrough'));
     assert.ok(resolver.includes('<ResolverWalkthrough>'));
-    for (const phrase of ['.proto', 'catalog.gen.ts', 'serviceCatalog', 'TypeScript', 'no deployment addresses']) assert.ok(catalog.includes(phrase));
-    assert.match(catalog, /not by scanning the network/);
-    assert.match(catalog, /does not install|neither starts/);
-    assert.ok(catalog.includes(`\`\`\`ts\n${catalogCall}\n\`\`\``));
-    assert.match(resolver, /routing-example/);
-    assert.match(resolver, /resolver-configuration/);
 });

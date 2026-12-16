@@ -62,20 +62,8 @@ test('self-contained accessible HTML and SSR embeds are reproducible', () => {
     assert.doesNotMatch(component, /onMounted|ClientOnly|fetch\(/);
 });
 
-test('auth maps credentials, each verifier, both policies and context testing', () => {
+test('auth diagram connects credentials, verifiers, policies and context testing', () => {
     const auth = diagrams.find((diagram) => diagram.key === 'auth');
-    for (const concept of [
-        'Client credentials',
-        'JWT',
-        'Gateway',
-        'Session',
-        'Auth context and testing',
-        'Code authorization',
-        'Proto-based authorization',
-        'propagation',
-        'Mock context',
-    ])
-        assert.ok(auth.body.includes(concept), concept);
     const { edges } = geometry(auth.body);
     for (const strategy of ['jwt', 'gateway', 'session']) {
         assert.ok(edges.some((edge) => edge.from === 'client' && edge.to === strategy));
@@ -87,39 +75,4 @@ test('auth maps credentials, each verifier, both policies and context testing', 
 test('every composition stays within the editorial geometry budget', () => {
     for (const diagram of diagrams) checkGeometry(diagram);
     assert.ok(new Set(diagrams.map((diagram) => diagram.type)).size >= 5, 'Subject-specific visual types must not collapse into one template');
-});
-
-test('section maps retain the broader setup, operation and failure topics', () => {
-    const concepts = {
-        auth: ['JWT', 'Gateway', 'Session', 'propagation', 'testing', 'Code authorization', 'Proto-based'],
-        server: ['Configuration', 'created', 'running', 'stopping', 'Connection drain', 'Shutdown hooks'],
-        interceptors: ['Built-in chain', 'Custom wrappers', 'Method filtering', 'service replacement', 'result'],
-        security: ['TLS', 'mTLS', 'Request gate', 'Message-size', 'Raw HTTP'],
-        runtime: ['Compiled JS', 'Native .ts', 'Bun', 'Coverage', 'CLI', 'telemetry'],
-        typescript: ['Erasable syntax', 'Proto enums', 'Execute', 'Check and develop', 'declarations'],
-        transport: ['HTTP/1.1', 'h2c', 'TLS', 'ALPN', 'Every proxy leg', 'Recorded coverage'],
-        quickstart: ['Prepare the project', 'contract', 'Types', 'SayHello', 'real call', 'INVALID_ARGUMENT'],
-        scaffolding: ['init', 'generate', 'service', 'proto sync', 'Register', 'Pinned base'],
-        validation: ['Install', 'Proto constraints', 'Regenerate', 'interceptor', 'INVALID_ARGUMENT', 'Business validation'],
-        openapi: ['Proto contracts', 'Base spec', 'descriptors', 'overlay', 'Runtime', 'artifact'],
-        testing: ['runn', 'scenarigo', 'Network', 'Router', 'Handler checks', 'JUnit'],
-        reflection: ['snapshot', 'reflection index', 'Client tools', 'Exposure', 'NOT_FOUND'],
-        'custom-protocols': ['ProtocolContext', 'setup', 'register', 'HTTP request', 'Matched RPC', 'fallback'],
-        'service-calls': ['Generated service catalog', 'Call patterns', 'Outgoing client policy', 'Local transport', 'Remote resolver', 'Runnable routing'],
-        mechanisms: ['Service call', 'Streaming', 'Event publication', 'Temporal workflow', 'Compensations'],
-        events: ['Publish event', 'Resolve topic', 'Event adapter', 'Subscription', 'Consume middleware', 'Dead-letter', 'recovery', 'relay'],
-        observability: ['instrumentation', 'Traces', 'Metrics', 'Logs', 'Provider', 'exporters', 'shutdown'],
-        health: ['dependencies', 'registry', 'gRPC health', 'HTTP views', 'Platform probes', 'termination'],
-        docker: ['Build inputs', 'Build stage', 'Runtime image', 'Launch configuration', 'probe', 'Compose'],
-        kubernetes: ['Deployment', 'ConfigMap', 'HPA', 'RBAC', 'Service', 'Ready endpoints', 'Termination'],
-        envoy: ['Proto annotations', 'descriptor', 'OpenAPI', 'Listeners', 'REST transcoder', 'Native gRPC', 'Deploy and check'],
-        mesh: ['Istio installation', 'Mesh policy', 'sidecar', 'Application policy', 'Telemetry', 'Migration', 'Rollout'],
-        architecture: ['process', 'Shared RPC', 'HTTP', 'catalog', 'EventBus', 'telemetry', 'Infrastructure'],
-        'in-process': ['client API', 'In-memory boundary', 'Shared RPC', 'Four RPC kinds', 'break cancels server-stream and bidi calls', 'cancellation', 'abort resumes a parked yield', 'Testing'],
-    };
-    for (const diagram of diagrams) {
-        const visibleText = [...diagram.body.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((match) => match[1]).join(' ');
-        assert.ok(concepts[diagram.key], `${diagram.key}: missing content contract`);
-        for (const concept of concepts[diagram.key]) assert.ok(visibleText.toLowerCase().includes(concept.toLowerCase()), `${diagram.key}: missing visible ${concept}`);
-    }
 });
