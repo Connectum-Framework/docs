@@ -64,7 +64,7 @@ Update every query that selects successes by span status:
 
 | Before | From 1.3.0 |
 |--------|------------|
-| `status = ok` | Do not use span status to select successes. Use `rpc.response.status_code = "OK"` for confirmed unary successes. `status != error` selects calls without a server-class error; it also includes caller-class codes such as `NOT_FOUND` and streams without an outcome |
+| `status = ok` | Do not use span status to select successes. Use `rpc.response.status_code = "OK"` for confirmed unary successes. `status != error` selects calls without a server-class error; on server spans it also includes caller-class codes such as `NOT_FOUND` and streams without an outcome |
 | success rate = OK spans / all spans | For unary calls, `rpc.response.status_code = "OK"` divided by the same population: the same side of the call, method and call type. Do not mix client and server spans of the same call, and do not count a stream without a code as a success. Keep streams without a code in a separate unknown-outcome group. `1 - error spans / all spans` is a non-error rate, not a success rate |
 | errors: `status = error` | unchanged for server failures. To count every non-OK answer, use `rpc.response.status_code != "OK"` or `error.type`, which are still recorded for caller-class codes and failed streams |
 
