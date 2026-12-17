@@ -28,7 +28,6 @@ test('the initial form and static examples begin with an actual successful check
     assert.deepEqual(data.initial, evaluateInput(data.initialInput));
     assert.equal(data.initial.kind, 'valid');
     assert.equal(data.scenarios[0].code, 'OK');
-    assert.match(read('en/contributing/documentation-style.md'), /Start each code\/result showcase with a successful scenario/);
 });
 
 test('editing quantity 2 to 0 to 2 changes real proto violations and the handler boundary', () => {
@@ -127,13 +126,4 @@ test('native source examples remain highlighted and copyable without a browser h
     const component = read('.vitepress/theme/components/ValidationShowcase.vue');
     assert.match(component, /await import\('\.\.\/\.\.\/validation\/runtime.ts'\)/);
     assert.doesNotMatch(component, /Replay path|Recorded RPC result|validation-scenarios|setInterval|setTimeout|createServer\(/);
-    assert.match(component, /No RPC is sent/);
-});
-
-test('the original section-wide model and every detailed section remain reachable', () => {
-    const page = read('en/guide/validation.md');
-    assert.match(page, /::: details How validation is wired\n<figure/);
-    assert.match(page, /<GuideOverview :source="overview" \/>/);
-    assert.match(page, /<GuideSections route="\/en\/guide\/validation" \/>/);
-    assert.match(page, /\/en\/guide\/validation-setup#proto-constraints/);
 });

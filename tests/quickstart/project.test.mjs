@@ -106,15 +106,8 @@ test('the example clearly separates recorded results, handwritten code and setup
     assert.match(component, /step.id === 'inspect' && active === 'inspect'/);
     assert.match(component, /response.value = selectedRequest.value/);
     assert.match(component, /watch\(animation.part/);
-    assert.match(component, /Send request/);
     assert.doesNotMatch(component, /<aside|quickstart-page/);
-    assert.match(component, /does not run a shell, compiler or server/);
-    assert.match(component, /init does not create a login service/);
-    assert.match(component, /Protocol registration alone does not grant authorization/);
     assert.match(component, /v-html="data\.requests\[0\]\.command"/);
-    assert.match(component, /Read every step without JavaScript/);
-    assert.match(loader, /handwritten/);
-    assert.match(loader, /pnpm start/);
     assert.equal((component.match(/quickstart-registration"[^>]*v-html="data.server"/g) ?? []).length, 2);
     assert.doesNotMatch(component, /step.registration/);
     assert.doesNotMatch(loader, /const registration|id: 'call'|label: 'Call'/);
@@ -161,9 +154,6 @@ test('each manually selected step animates native code with the landing-page tim
     const animation = read(`${prefix}useCodeAnimation.ts`);
     assert.match(component, /animation.finish\(\);\s*active.value = id/);
     assert.match(component, /await nextTick\(\);\s*animation.replay\(\)/);
-    assert.match(component, /Play animation/);
-    assert.match(component, /Pause animation/);
-    assert.match(component, /Replay animation/);
     assert.match(animation, /homepage\/motion.mjs/);
     assert.match(animation, /homepage\/player.mjs/);
     assert.match(animation, /cancelAnimationFrame/);

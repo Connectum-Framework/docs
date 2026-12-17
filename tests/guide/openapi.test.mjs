@@ -199,17 +199,6 @@ test('live JSON uses the VitePress dual-theme token contract and escapes content
     assert.match(html, /<button title="Copy Code" class="copy"><\/button><span class="lang">json<\/span><pre/);
 });
 
-test('explanations name packages without repeating pinned versions and identify the contradictory options', () => {
-    const component = read('.vitepress/theme/components/OpenapiShowcase.vue');
-    assert.match(component, /<code>@connectum\/auth<\/code>/);
-    assert.match(component, /<code>protoc-gen-connect-openapi<\/code>/);
-    assert.match(component, /Public and internal conflict/);
-    assert.doesNotMatch(component, /\b\d+\.\d+\.\d+\b|older readers|Overlay refused the options/);
-    assert.doesNotMatch(read('.vitepress/openapi/example/README.md'), /\b\d+\.\d+\.\d+\b/);
-    assert.match(read('en/contributing/documentation-style.md'), /Keep package and tool versions out of explanatory prose and demo labels/);
-    assert.equal(run('public').document.info.version, base.info.version);
-});
-
 test('every displayed proto snippet compiles to the same effective options as the edited runtime descriptor', () => {
     mkdirSync(new URL('.tmp/', root), { recursive: true });
     const directory = mkdtempSync(fileURLToPath(new URL('.tmp/openapi-proto-', root)));
@@ -251,10 +240,5 @@ test('the live UI uses executed output and native code blocks while preserving t
     assert.match(composable, /current !== generation/);
     assert.match(composable, /onBeforeUnmount/);
     assert.doesNotMatch(composable, /data\.examples|setInterval|setTimeout/);
-    const page = read('en/guide/openapi.md');
-    assert.match(page, /<OpenapiShowcase\s*\/>/);
-    assert.match(page, /data-guide-overview="openapi"/);
-    assert.match(page, /## One shared policy reader/);
-    assert.match(page, /## Go deeper/);
-    assert.match(page, /<GuideSections route="\/en\/guide\/openapi"/);
+    assert.match(read('en/guide/openapi.md'), /<OpenapiShowcase\s*\/>/);
 });

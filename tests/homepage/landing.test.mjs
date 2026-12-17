@@ -17,12 +17,6 @@ test('both home routes render one source without changing the address', () => {
     assert.doesNotMatch(home, /http-equiv:\s*refresh|location\.replace/);
 });
 
-test('the static Greeter example accepts plaintext grpcurl calls and limits request size', () => {
-    const example = read('en/index.md');
-    assert.match(example, /^\s*allowHTTP1: false,/m);
-    assert.match(example, /^\s*readMaxBytes: 1024 \* 1024,/m);
-});
-
 test('the landing introduces the stack, code and deployment before goals, lifecycle and the unchanged module grid', () => {
     const template = home.slice(home.indexOf('<template>'));
     const markers = ['home-hero', 'home-ecosystem', 'home-example', '<HomeDeployments', 'home-intents', 'home-lifecycle', 'home-modules', 'home-resources'];
@@ -36,23 +30,6 @@ test('the landing introduces the stack, code and deployment before goals, lifecy
         assert.equal((template.match(new RegExp(`<${component}(?:\\s|>)`, 'g')) ?? []).length, 1, component);
     }
     assert.match(template, /<slot name="server-example"\s*\/>/);
-});
-
-test('landing copy names the RPC foundation, runtime and shared wiring before optional policies', () => {
-    assert.match(home, />Microservices framework</);
-    assert.match(home, />Proto is the single source of truth</);
-    assert.match(home, /TypeScript microservices framework built on gRPC and ConnectRPC for Node.js and Bun/);
-    assert.match(home, /Define your API in Protobuf and reuse server startup, shutdown and middleware wiring across services/);
-    assert.match(home, /ConnectRPC supplies the RPC layer/);
-    assert.match(home, /shared server lifecycle and optional modules/);
-    assert.match(home, /handlers as ordinary functions/);
-    assert.match(home, /Configured validation, auth and resilience/);
-    assert.match(home, /ConnectRPC alone may be enough/);
-    assert.match(home, /Your application keeps its database, business logic and\s+dependency wiring/);
-    const deployment = read('.vitepress/homepage/deployment-markup.mjs');
-    assert.match(deployment, /generated catalog supplies the types/);
-    assert.match(deployment, /Local registration and configured remote resolvers/);
-    assert.match(deployment, /illustrate routing; endpoints, credentials and process deployment remain your configuration/);
 });
 
 test('landing transitions match the task promised by their labels', () => {

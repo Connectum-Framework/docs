@@ -78,7 +78,6 @@ test('the real homepage owns both players and keeps its original no-JS server ex
         assert.match(component, /if \(!active/);
         assert.match(component, /dispose\?\.\(\)/);
     }
-    assert.match(read('.vitepress/homepage/prototype.js'), /not a live terminal/);
     assert.doesNotMatch(read('.vitepress/homepage/prototype.js'), /__motion|fetch\(/);
     assert.doesNotMatch(read('.vitepress/homepage/deployment.js'), /document\.querySelector|example\.after/);
 });

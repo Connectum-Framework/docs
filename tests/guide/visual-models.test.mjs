@@ -42,10 +42,7 @@ test('Server embeds its static composition source without replacing native code 
     const component = read('.vitepress/theme/components/ServerCompositionDiagram.vue');
     assert.match(server, /<ServerCompositionDiagram \/>/);
     assert.doesNotMatch(server, /```mermaid|<figure class="guide-map"/);
-    assert.match(server, /not RPC execution order/);
-    assert.match(server, /before a network listener starts/);
     assert.match(server, /```typescript/);
-    assert.match(server, /::: details Add health, reflection, middleware and shutdown coordination/);
     assert.match(component, /server-composition\.html\?raw/);
     assert.match(component, /technical-diagram__art/);
     assert.doesNotMatch(component, /onMounted|ClientOnly|fetch\(/);

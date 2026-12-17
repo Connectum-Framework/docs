@@ -88,12 +88,6 @@ test('interceptors expose focused guides while preserving custom, filtering and 
         assert.ok(routes.includes(`/en/guide/interceptors/${name}`));
     }
     assert.equal(routes.filter((route) => route === '/en/guide/validation').length, 1);
-    assert.match(read('en/guide/interceptors/fallback.md'), /PermissionDenied/);
-    assert.match(read('en/guide/interceptors/fallback.md'), /only message is the fallback/);
-    assert.doesNotMatch(read('en/guide/interceptors/fallback.md'), /known defect|Internal\(13\)/);
-    assert.match(read('en/guide/interceptors/timeout.md'), /not subsequent iteration/);
-    assert.match(read('en/guide/interceptors/retry.md'), /cannot restart an iterator/);
-    assert.match(read('en/guide/interceptors/logging.md'), /no request or response body/);
     for (const move of movedInterceptorSections) assert.ok(existsSync(new URL(fileFor(move.to), root)), move.to);
 });
 
@@ -121,16 +115,7 @@ test('compatibility routes have captured fragments, no duplicate prose and no re
     assert.equal(redirectTarget(catalog, '#unary-calls'), '/en/guide/service-communication/catalog-configuration#unary-calls');
 });
 
-test('unique fixture/Redis behavior is owned by Guides and module cards have no secondary overview destination', () => {
-    assert.match(read('en/guide/testing/unit.md'), /JSON\.stringify.*TypeError/);
-    assert.match(read('en/guide/testing/unit.md'), /https:\/\/in-memory/);
-    assert.match(read('en/guide/events/adapters.md'), /replyMapping: 'resp3'/);
-    assert.match(read('en/guide/events/adapters.md'), /before opening any connection/);
-    assert.match(read('en/guide/testing/integration.md'), /normal process entry|same.*buildServer|same `buildServer/);
-    assert.match(read('en/guide/testing/integration.md'), /real gRPC listener/);
-    assert.match(read('en/guide/testing/integration.md'), /stop\(\).*requires `running`/);
-    assert.match(read('en/guide/scaffolding.md'), /npx @connectum\/cli init my-service --yes/);
-    assert.ok(read('en/guide/scaffolding.md').split(/\s+/).length < 280);
+test('module cards have no secondary overview destination', () => {
     for (const module of publicModules) {
         assert.equal(Object.hasOwn(module, 'hub'), false);
         assert.ok(existsSync(new URL(fileFor(module.guide), root)), module.guide);

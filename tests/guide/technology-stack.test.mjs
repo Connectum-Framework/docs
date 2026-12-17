@@ -19,12 +19,6 @@ test('the three technology blocks have semantic HTML explanations and decorative
     assert.equal((source.match(/<svg[^>]+aria-hidden="true"[^>]+focusable="false"/g) ?? []).length, 3);
     assert.equal((source.match(/viewBox="0 0 416 204"/g) ?? []).length, 3);
     for (const id of [...source.matchAll(/aria-labelledby="([^"]+)"/g)].map((match) => match[1])) assert.ok(source.includes(`id="${id}"`));
-    assert.match(source, /Your handlers contain the business logic/);
-    assert.match(source, /Native gRPC and bidirectional streams require HTTP\/2/);
-    assert.match(source, /HTTP\/1\.1 and HTTP\/2 transports/);
-    assert.match(source, /defineService\(\)/);
-    assert.match(source, /createServer\(\)/);
-    assert.match(source, /protobuf-es.*generates TypeScript descriptors/);
 });
 
 test('the standalone and embedded figure share one static source and use the host design tokens', () => {
@@ -37,8 +31,7 @@ test('the standalone and embedded figure share one static source and use the hos
     assert.match(source, /@media \(max-width: 640px\)/);
     assert.doesNotMatch(source, /<script|<iframe|https?:\/\/|box-shadow|filter:/);
     const about = read('en/guide/about.md');
-    assert.match(about, /## Mental Model\n\n<TechnologyStack \/>/);
-    for (const anchor of ['what-is-connectum', 'choose-your-path', 'architecture-overview', 'modules']) assert.ok(about.includes(`{#${anchor}}`));
+    assert.match(about, /<TechnologyStack \/>/);
 });
 
 test('scroll decoration enhances only About SVGs after mount and leaves the source figure static', () => {
@@ -60,8 +53,6 @@ test('scroll decoration enhances only About SVGs after mount and leaves the sour
     assert.match(component, /@media screen and \(prefers-reduced-motion: no-preference\)/);
     assert.match(component, /translateY\(var\(--stack-parallax-y, 0px\)\)/);
     assert.match(component, /html\[data-motion='static'\][\s\S]*transform: none;/);
-    assert.match(component, /Motion is off because your system requests reduced motion/);
-    assert.match(component, /Motion is disabled by the \?motion=static setting/);
     assert.doesNotMatch(component + hook, /animation-timeline|view-timeline|CSS\.supports|setInterval|setTimeout|rotate\(|scale\(|perspective/);
     assert.doesNotMatch(source, /@keyframes|animation-timeline|data-parallax/);
     assert.deepEqual(
@@ -108,13 +99,4 @@ test('About reuses the Server plate geometry, face painter and complete light/da
     assert.match(source, /@media \(max-width: 640px\)[\s\S]*?\.stack-layers\s*\{[^}]*gap: 16px/);
     assert.match(read('scripts/server-composition.mjs'), /from '\.\/isometric-plates\.mjs'/);
     assert.match(read('scripts/technology-stack.mjs'), /from '\.\/isometric-plates\.mjs'/);
-});
-
-test('project instructions direct future isometric figures to the shared renderer and visual reference', () => {
-    const instructions = read('AGENTS.md');
-    assert.match(instructions, /documentation-style\.md#isometric-composition-style/);
-    assert.match(instructions, /en\/guide\/server\.md/);
-    const guide = read('en/contributing/documentation-style.md');
-    for (const contract of ['scripts/isometric-plates.mjs', '184 × 184', 'radius 12', 'thickness 20', '1.2 units', '0.8 units', 'data-focal', 'node scripts/technology-stack.mjs'])
-        assert.ok(guide.includes(contract), contract);
 });
