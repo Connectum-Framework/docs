@@ -51,8 +51,10 @@ A span that ends without a failure keeps the default status, **unset**. The
 interceptors, `traced()` and `traceAll()` never set `OK`: the OpenTelemetry Trace API
 asks instrumentation libraries not to, and the RPC conventions leave the status unset
 when a call succeeds. They set `ERROR`, with the error message, only when the call or
-function fails. A stream whose consumer stops early (`return()` or
-`break`) also ends unset, because that is neither a failure nor a confirmed success.
+function fails. The client span of a stream whose consumer stops early
+(`return()` or `break`) also ends unset, because for the client it is neither a
+failure nor a confirmed success. On the server, a stream whose handler keeps
+writing after the consumer stops can end with `ERROR`.
 
 Which Connect codes are failures depends on the side of the call, as the
 OpenTelemetry Connect RPC conventions define it:
@@ -66,12 +68,30 @@ The same rule applies to a stream that fails after it started. The code is repor
 either way: `rpc.response.status_code` and `error.type` carry the code name on the
 server span of a `NOT_FOUND` answer, whose status stays unset.
 
-To count failures of the server, filter on `status = error`; to count every non-OK
-answer, use the `rpc.response.status_code` or `error.type` attribute. To count
-successes, use "status is not error" or `rpc.response.status_code`, which still
-reports `OK` for a successful unary call. Cancellation is reported as `CANCELED` (one L, the Connect
-spelling) in `rpc.response.status_code` and `error.type`. Queries over data from
-both Connect and gRPC stacks can match both spellings with `CANCEL+ED`. See
+To count failures of the server, filter on `status = error`. This counts the
+server-class codes listed above, not every non-OK answer. To count every non-OK
+answer on unary calls, filter on `rpc.response.status_code != "OK"` or on
+`error.type`.
+
+For a success rate, count confirmed successes, not spans without `ERROR`. For
+unary calls, a confirmed success is `rpc.response.status_code = "OK"`. Compute
+the rate over the same population: the same side of the call, method and call
+type. Do not divide by all spans or add client and server spans of the same
+call. `status != error` is a non-error rate, not a success rate: on a server
+span it includes caller-class codes such as `NOT_FOUND`, and it includes
+streams that ended without a code.
+
+A streaming call that ends normally or whose consumer stops early (`break` or
+`return()`) carries no `rpc.response.status_code` on the client span; the two
+outcomes cannot be told apart from the exported span alone. Keep these calls in
+a separate unknown-outcome group, not in confirmed successes or failures.
+Distinguishing a complete read from an early stop needs an application signal.
+A stream that fails after it started carries `rpc.response.status_code` and
+`error.type` and counts as a failure according to the span status rules above.
+
+Cancellation is reported as `CANCELED` (one L, the Connect spelling) in
+`rpc.response.status_code` and `error.type`. Queries over data from both
+Connect and gRPC stacks can match both spellings with `CANCEL+ED`. See
 [RPC telemetry attribute names](/en/migration/otel-rpc-attributes#span-status-is-unset-on-success).
 
 ### Spans in streaming handlers

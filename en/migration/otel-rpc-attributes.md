@@ -64,11 +64,11 @@ Update every query that selects successes by span status:
 
 | Before | From 1.3.0 |
 |--------|------------|
-| `status = ok` | `status != error` for calls without an error; `rpc.response.status_code = "OK"` for confirmed successes |
-| success rate = OK spans / all spans | `rpc.response.status_code = "OK"` over all calls. `1 - error spans / all spans` is a non-error rate: it also counts streams that a consumer stopped early |
-| errors: `status = error` | unchanged |
+| `status = ok` | Do not use span status to select successes. Use `rpc.response.status_code = "OK"` for confirmed unary successes. `status != error` selects calls without a server-class error; on server spans it also includes caller-class codes such as `NOT_FOUND` and streams without an outcome |
+| success rate = OK spans / all spans | For unary calls, `rpc.response.status_code = "OK"` divided by the same population: the same side of the call, method and call type. Do not mix client and server spans of the same call, and do not count a stream without a code as a success. Keep streams without a code in a separate unknown-outcome group. `1 - error spans / all spans` is a non-error rate, not a success rate |
+| errors: `status = error` | unchanged for server failures. To count every non-OK answer, use `rpc.response.status_code != "OK"` or `error.type`, which are still recorded for caller-class codes and failed streams |
 
-The `rpc.response.status_code` attribute still reports `OK` for a successful unary call, and the metrics, `error.type` and span events are unchanged. If a backend shows an unset status as "unknown", that is the meaning the specification gives to the unset state; failures are the spans in the error state.
+The `rpc.response.status_code` attribute still reports `OK` for a successful unary call, and the metrics, `error.type` and span events are unchanged. A stream that ends normally or whose consumer stops early carries no `rpc.response.status_code`, so it has no confirmed outcome in the span; a stream that fails after it started carries the code of the failure. If a backend shows an unset status as "unknown", that is the meaning the specification gives to the unset state; failures are the spans in the error state.
 
 ## Streams, sizes and server span status
 
@@ -104,4 +104,4 @@ rpc_response_status_code=~"CANCEL+ED"
 
 ## Verify
 
-Make one call and read the exported span: it must carry `rpc.system.name`, a `rpc.method` containing `/`, and `rpc.response.status_code`, and no `rpc.service`. A successful call must show an unset status (not `OK`), and a call that fails must show `ERROR` with the error message.
+Make one unary call and read the exported span: it must carry `rpc.system.name`, a `rpc.method` containing `/`, and `rpc.response.status_code`, and no `rpc.service`. A successful call must show an unset status (not `OK`), and a call that fails must show `ERROR` with the error message. For a streaming call, verify the outcome rules in [Streams, sizes and server span status](#streams-sizes-and-server-span-status).
