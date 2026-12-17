@@ -8,4 +8,4 @@ plugins:
     out: .vitepress/quickstart/openapi-base
     opt:
       - format=json
-      - features=connectrpc
+      - features=connectrpc;protovalidate

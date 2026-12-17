@@ -133,6 +133,12 @@ test('the vendored authorization schema is exactly the pinned published package 
     assert.equal(read('.vitepress/openapi/example/proto/connectum/auth/v1/options.proto'), readFileSync(installed, 'utf8'));
 });
 
+test('both executable OpenAPI templates and the guide keep Protovalidate enabled', () => {
+    for (const path of ['.vitepress/openapi/buf.gen.openapi.yaml', '.vitepress/quickstart/buf.gen.openapi.yaml', 'en/guide/openapi-generation.md']) {
+        assert.match(read(path), /^\s*- features=connectrpc;protovalidate$/m, path);
+    }
+});
+
 test('the generated base and its inputs match recorded hashes and include the required fixture API version', () => {
     const provenance = JSON.parse(read('.vitepress/openapi/provenance.json'));
     const hash = (source) => createHash('sha256').update(source).digest('hex');

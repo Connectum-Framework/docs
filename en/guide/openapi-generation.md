@@ -26,12 +26,14 @@ Generation is **two decoupled steps**, run together via one script:
 1. **Base spec** -- the [`protoc-gen-connect-openapi`](https://github.com/sudorandom/protoc-gen-connect-openapi) buf remote plugin emits Connect operations and schemas in OpenAPI v3.1. Connectum-specific authorization is added in the next step.
 2. **Authz overlay** -- a small post-processor reads the `connectum.auth.v1` options via **`resolveMethodAuth`** from `@connectum/auth/proto` (the *same* reader the runtime interceptor uses) and patches each operation with `security` and `x-connectum-*` extensions.
 
-Keep the OpenAPI generation in its **own** buf template, separate from the one that emits your TypeScript. The remote plugin needs network access; isolating it means your normal `buf:generate` and tests stay offline and deterministic.
+Keep OpenAPI generation in a separate Buf template. Only the OpenAPI step calls
+the remote plugin. Local TypeScript generation needs network access on the first
+run to fetch any uncached dependencies pinned in `buf.lock`.
 
 ### 1. Base spec template
 
 ```yaml
-# buf.gen.openapi.yaml — separate from buf.gen.yaml (offline TS codegen)
+# buf.gen.openapi.yaml
 version: v2
 clean: true
 inputs:
@@ -41,8 +43,32 @@ plugins:
     out: openapi
     opt:
       - format=yaml
-      - features=connectrpc
+      - features=connectrpc;protovalidate
 ```
+
+An explicit `features` list replaces the [plugin defaults](https://github.com/sudorandom/protoc-gen-connect-openapi/blob/v0.25.7/README.md).
+Keep both `connectrpc` and `protovalidate` to generate Connect operations and
+supported validation constraints. If your template uses other features, retain
+them in the same list.
+
+For example, after [configuring Protovalidate](/en/guide/validation), import
+`buf/validate/validate.proto` and declare the constraint on the request field:
+
+```proto
+message StartTripRequest {
+  reserved 1;
+  reserved "user_id";
+  string vehicle_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+```
+
+The generated request schema lists `vehicleId` in `required` so clients cannot
+omit it. The property also has `minLength: 1` to reject an empty string. The plugin can
+describe some rules, such as `string.not_contains`, only in prose. Keep the
+validation interceptor enabled to enforce the full contract on the server.
 
 ### 2. Authz overlay
 
@@ -130,7 +156,9 @@ that every operation carrying a credential is callable.
 ## Verify the artifact
 
 Run your `openapi` script after regenerating the TypeScript descriptors from the
-same proto input. Check a public operation for `security: []`, a user operation
+same proto input. In `car-sharing`, check that `StartTripRequest.properties.vehicleId`
+has `minLength: 1` and that the `StartTrip` POST operation requires `bearerAuth`.
+Check a public operation for `security: []` if present, a user operation
 for `bearerAuth`, and an internal operation for the configured internal scheme
 and `x-connectum-internal`. Then check role/scope extensions against the proto
 options and inspect any omitted operation. A successful overlay writes YAML; it

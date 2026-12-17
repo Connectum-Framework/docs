@@ -221,6 +221,7 @@ plugins:
     out: docs
     opt:
       - format=yaml
+      - features=connectrpc;protovalidate
 ```
 
 Swagger UI can be connected as static HTML or a dev server endpoint for API visualization.
