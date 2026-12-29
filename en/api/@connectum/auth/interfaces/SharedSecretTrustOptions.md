@@ -2,7 +2,7 @@
 
 # Interface: SharedSecretTrustOptions
 
-Defined in: [packages/auth/src/types.ts:599](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L599)
+Defined in: [packages/auth/src/types.ts:653](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L653)
 
 Options for [sharedSecretTrust](../functions/sharedSecretTrust.md).
 
@@ -16,7 +16,7 @@ production. See ADR-029.
 
 > `readonly` `optional` **header?**: `string`
 
-Defined in: [packages/auth/src/types.ts:606](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L606)
+Defined in: [packages/auth/src/types.ts:660](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L660)
 
 Header carrying the shared secret.
 
@@ -32,7 +32,7 @@ Header carrying the shared secret.
 
 > `readonly` `optional` **roles?**: readonly `string`[]
 
-Defined in: [packages/auth/src/types.ts:613](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L613)
+Defined in: [packages/auth/src/types.ts:667](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L667)
 
 Roles granted to a trusted caller.
 
@@ -42,7 +42,7 @@ Roles granted to a trusted caller.
 
 > `readonly` `optional` **scopes?**: readonly `string`[]
 
-Defined in: [packages/auth/src/types.ts:615](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L615)
+Defined in: [packages/auth/src/types.ts:669](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L669)
 
 Scopes granted to a trusted caller.
 
@@ -52,7 +52,7 @@ Scopes granted to a trusted caller.
 
 > `readonly` **secret**: `string`
 
-Defined in: [packages/auth/src/types.ts:601](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L601)
+Defined in: [packages/auth/src/types.ts:655](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L655)
 
 The shared secret, constant-time compared against the header value.
 
@@ -62,7 +62,7 @@ The shared secret, constant-time compared against the header value.
 
 > `readonly` `optional` **subject?**: `string`
 
-Defined in: [packages/auth/src/types.ts:611](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L611)
+Defined in: [packages/auth/src/types.ts:665](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L665)
 
 Subject identity assigned to a trusted call.
 
@@ -78,7 +78,7 @@ Subject identity assigned to a trusted call.
 
 > `readonly` `optional` **type?**: `string`
 
-Defined in: [packages/auth/src/types.ts:617](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L617)
+Defined in: [packages/auth/src/types.ts:671](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L671)
 
 Credential type set on the resulting AuthContext.
 

@@ -4,7 +4,7 @@
 
 > **createBroadcastSubscribers**(`options`): ([`EventBus`](../types/interfaces/EventBus.md) & `EventBusLike`)[]
 
-Defined in: [packages/events/src/broadcast.ts:80](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L80)
+Defined in: [packages/events/src/broadcast.ts:82](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/broadcast.ts#L82)
 
 Build one `EventBus` per reactor (each with its own consumer group) so a
 single published event fans out to ALL reactors independently.

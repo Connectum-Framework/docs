@@ -11,6 +11,7 @@ Type definitions for the event adapter layer.
 - [EventAdapter](interfaces/EventAdapter.md)
 - [EventBus](interfaces/EventBus.md)
 - [EventBusOptions](interfaces/EventBusOptions.md)
+- [EventBusStopSummary](interfaces/EventBusStopSummary.md)
 - [EventContext](interfaces/EventContext.md)
 - [EventContextInit](interfaces/EventContextInit.md)
 - [EventHandlerConfig](interfaces/EventHandlerConfig.md)

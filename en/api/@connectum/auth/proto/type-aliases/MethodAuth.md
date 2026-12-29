@@ -56,6 +56,26 @@ Access requirements (roles/scopes) for this method.
 
 from field: optional connectum.auth.v1.AuthRequirements requires = 2;
 
+### resources
+
+> **resources**: [`ResourceRequirement`](ResourceRequirement.md)[]
+
+Per-object requirements: the caller must be allowed an action on a
+specific resource named by the request. Every rule must allow, and the
+rules are checked in declaration order. Rules are an additional gate on
+top of `requires`: an unmet `requires` still refuses the call, and so does
+a `policy: "deny"` set on the method itself, except that a caller who
+satisfies `requires` is admitted past that deny (as without resources) and
+then faces the rules. A denial that is only a default (the
+service `default_policy: "deny"` or the interceptor `defaultPolicy:
+"deny"`) is replaced by the rules: the rules are then the requirement and
+decide the call. Allowed only on methods whose request is a single
+message (unary and server-streaming) and not on `public` methods.
+
+#### Generated
+
+from field: repeated connectum.auth.v1.ResourceRequirement resources = 5;
+
 ## Generated
 
 from message connectum.auth.v1.MethodAuth

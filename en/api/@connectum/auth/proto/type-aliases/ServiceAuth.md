@@ -4,7 +4,7 @@
 
 > **ServiceAuth** = `Message`\<`"connectum.auth.v1.ServiceAuth"`\> & `object`
 
-Defined in: packages/auth/gen/connectum/auth/v1/options\_pb.d.ts:81
+Defined in: packages/auth/gen/connectum/auth/v1/options\_pb.d.ts:146
 
 Default authorization configuration for all methods in a service.
 

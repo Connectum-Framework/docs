@@ -4,7 +4,7 @@
 
 > **resolveMethodAuth**(`method`): [`ResolvedMethodAuth`](../interfaces/ResolvedMethodAuth.md)
 
-Defined in: [packages/auth/src/proto/reader.ts:80](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/reader.ts#L80)
+Defined in: [packages/auth/src/proto/reader.ts:98](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/reader.ts#L98)
 
 Resolve the effective authorization configuration for an RPC method.
 
@@ -40,3 +40,9 @@ Resolved authorization configuration
 
 When the effective `policy` / `default_policy` is neither empty, `"allow"` nor `"deny"`,
   or when the method resolves to both `public` and `internal`. A failed resolution is not cached.
+
+## Throws
+
+When a `resources` rule cannot be used: empty action, a field path that is
+  not a singular string field of the request, a missing or conflicting type declaration, a rule on a
+  public method, or a rule on a client- or bidirectional-streaming method

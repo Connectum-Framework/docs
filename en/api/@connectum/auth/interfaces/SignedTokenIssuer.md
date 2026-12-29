@@ -2,7 +2,7 @@
 
 # Interface: SignedTokenIssuer
 
-Defined in: [packages/auth/src/types.ts:539](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L539)
+Defined in: [packages/auth/src/types.ts:597](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L597)
 
 Per-issuer JWKS configuration for [signedTokenTrust](../functions/signedTokenTrust.md).
 
@@ -17,7 +17,7 @@ contain compromise (jose resolves the key by `kid` independently of `iss`).
 
 > `readonly` `optional` **algorithms?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:545](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L545)
+Defined in: [packages/auth/src/types.ts:603](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L603)
 
 Allowed signing algorithms.
 
@@ -33,7 +33,7 @@ Allowed signing algorithms.
 
 > `readonly` `optional` **audience?**: `string` \| `string`[]
 
-Defined in: [packages/auth/src/types.ts:543](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L543)
+Defined in: [packages/auth/src/types.ts:601](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L601)
 
 Expected audience(s) for tokens from this issuer.
 
@@ -41,32 +41,19 @@ Expected audience(s) for tokens from this issuer.
 
 ### claimsMapping?
 
-> `readonly` `optional` **claimsMapping?**: `object`
+> `readonly` `optional` **claimsMapping?**: [`ClaimsMapping`](ClaimsMapping.md)
 
-Defined in: [packages/auth/src/types.ts:562](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L562)
+Defined in: [packages/auth/src/types.ts:623](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L623)
 
-Mapping from token claims to AuthContext fields (dot-notation paths).
+Mapping from token claims to AuthContext fields, with the same forms and the same shape rules
+as `claimsMapping` of `createJwtAuthInterceptor`: a dot path, an array of literal segments, or a
+function of the verified claims.
 
 Only a claim named here is read. `subject` is the verified `iss` unless
 `claimsMapping.subject` names another claim (then a missing or non-string value
 rejects the call); `roles` and `scopes` are empty unless mapped, and the standard
-`scope` claim grants nothing until `claimsMapping.scopes` points at it.
-
-#### name?
-
-> `readonly` `optional` **name?**: `string`
-
-#### roles?
-
-> `readonly` `optional` **roles?**: `string`
-
-#### scopes?
-
-> `readonly` `optional` **scopes?**: `string`
-
-#### subject?
-
-> `readonly` `optional` **subject?**: `string`
+`scope` claim grants nothing until `claimsMapping.scopes` points at it. A mapped roles or
+scopes claim that is present in an unreadable shape rejects the call.
 
 ***
 
@@ -74,7 +61,7 @@ rejects the call); `roles` and `scopes` are empty unless mapped, and the standar
 
 > `readonly` **jwksUri**: `string`
 
-Defined in: [packages/auth/src/types.ts:541](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L541)
+Defined in: [packages/auth/src/types.ts:599](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L599)
 
 The issuer's JWKS endpoint URL (its own keyset only).
 
@@ -84,7 +71,7 @@ The issuer's JWKS endpoint URL (its own keyset only).
 
 > `readonly` `optional` **maxTokenAge?**: `string` \| `number`
 
-Defined in: [packages/auth/src/types.ts:547](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L547)
+Defined in: [packages/auth/src/types.ts:605](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L605)
 
 Maximum token age (seconds or string like "2h").
 
@@ -94,7 +81,7 @@ Maximum token age (seconds or string like "2h").
 
 > `readonly` `optional` **requireExpiration?**: `boolean`
 
-Defined in: [packages/auth/src/types.ts:553](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L553)
+Defined in: [packages/auth/src/types.ts:611](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L611)
 
 Reject a token from this issuer that has no `exp` claim: a signed token
 without `exp` never expires. Set `false` only for an issuer that cannot add it.

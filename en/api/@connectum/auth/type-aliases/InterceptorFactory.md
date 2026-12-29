@@ -4,7 +4,7 @@
 
 > **InterceptorFactory**\<`TOptions`\> = `TOptions` *extends* `void` ? () => `Interceptor` : (`options`) => `Interceptor`
 
-Defined in: [packages/auth/src/types.ts:14](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L14)
+Defined in: [packages/auth/src/types.ts:16](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L16)
 
 Interceptor factory function type
 

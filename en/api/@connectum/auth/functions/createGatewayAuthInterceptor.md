@@ -4,7 +4,7 @@
 
 > **createGatewayAuthInterceptor**(`options`): `Interceptor`
 
-Defined in: [packages/auth/src/gateway-auth-interceptor.ts:204](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/gateway-auth-interceptor.ts#L204)
+Defined in: [packages/auth/src/gateway-auth-interceptor.ts:207](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/gateway-auth-interceptor.ts#L207)
 
 Create a gateway authentication interceptor.
 
@@ -18,6 +18,18 @@ Once the identity is read, the interceptor deletes every standard `x-auth-*` ide
 together with the mapped headers, the trust header and `stripHeaders` (also on `skipMethods`).
 With `propagateHeaders` the verified identity is then written back, so an `x-auth-*` header seen
 downstream comes from the verified identity, not from the client.
+
+A subject is read exactly as [parseAuthHeaders](parseAuthHeaders.md) reads it when it comes from a standard
+`x-auth-*` name: a subject that is empty after removing control characters is treated as
+missing, and the call ends with `Unauthenticated`. A custom subject name is taken as sent, but
+the same rule decides whether it holds a subject. A type header that is empty, or empty after
+the control characters are removed, is treated as absent, so `defaultType` applies; standard
+and custom type names alike.
+
+The roles and scopes headers are read in the format `headerMapping` declares for them
+(`auto` by default; `list`, `json` or `base64-json` for a gateway that always sends one shape).
+A value that does not fit its format, including a JSON object under `auto`, ends the call with
+`Unauthenticated: Invalid identity header: <header>: ...`; the value is never in the message.
 
 ## Parameters
 
@@ -48,6 +60,10 @@ When `headerMapping.subject` or `trustSource.expectedValues` is missing, `skipMe
 ## Throws
 
 When a header name in `headerMapping`, `trustSource.header` or `stripHeaders` is not a valid HTTP header name
+
+## Throws
+
+When `headerMapping.roles` or `headerMapping.scopes` is a function, an object with an unknown key or format, or has no valid `header`
 
 ## Example
 

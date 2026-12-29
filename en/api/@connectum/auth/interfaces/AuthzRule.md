@@ -2,7 +2,7 @@
 
 # Interface: AuthzRule
 
-Defined in: [packages/auth/src/types.ts:86](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L86)
+Defined in: [packages/auth/src/types.ts:88](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L88)
 
 Authorization rule definition.
 
@@ -16,7 +16,7 @@ When a rule has `requires`, the match semantics are:
 
 > `readonly` **effect**: [`AuthzEffect`](../type-aliases/AuthzEffect.md)
 
-Defined in: [packages/auth/src/types.ts:92](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L92)
+Defined in: [packages/auth/src/types.ts:94](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L94)
 
 Effect when rule matches. Exactly `"allow"` or `"deny"`; any other value makes the factory throw.
 
@@ -26,7 +26,7 @@ Effect when rule matches. Exactly `"allow"` or `"deny"`; any other value makes t
 
 > `readonly` **methods**: readonly `string`[]
 
-Defined in: [packages/auth/src/types.ts:90](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L90)
+Defined in: [packages/auth/src/types.ts:92](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L92)
 
 Method patterns to match (e.g., "admin.v1.AdminService/*", "user.v1.UserService/DeleteUser")
 
@@ -36,7 +36,7 @@ Method patterns to match (e.g., "admin.v1.AdminService/*", "user.v1.UserService/
 
 > `readonly` **name**: `string`
 
-Defined in: [packages/auth/src/types.ts:88](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L88)
+Defined in: [packages/auth/src/types.ts:90](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L90)
 
 Rule name for logging/debugging
 
@@ -46,7 +46,7 @@ Rule name for logging/debugging
 
 > `readonly` `optional` **requires?**: `object`
 
-Defined in: [packages/auth/src/types.ts:101](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L101)
+Defined in: [packages/auth/src/types.ts:103](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L103)
 
 Required roles/scopes for this rule.
 

@@ -2,7 +2,7 @@
 
 # Interface: SessionAuthInterceptorOptions
 
-Defined in: [packages/auth/src/types.ts:625](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L625)
+Defined in: [packages/auth/src/types.ts:679](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L679)
 
 Session-based auth interceptor options.
 
@@ -14,7 +14,7 @@ Two-step authentication: verify session token, then map session data to AuthCont
 
 > `readonly` `optional` **cache?**: [`CacheOptions`](CacheOptions.md)
 
-Defined in: [packages/auth/src/types.ts:662](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L662)
+Defined in: [packages/auth/src/types.ts:716](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L716)
 
 LRU cache for session verification results. Every request receives its own copy of the stored
 identity, as described for `AuthInterceptorOptions.cache`.
@@ -25,7 +25,7 @@ identity, as described for `AuthInterceptorOptions.cache`.
 
 > `readonly` `optional` **extractToken?**: (`req`) => `string` \| `Promise`\<`string` \| `null`\> \| `null`
 
-Defined in: [packages/auth/src/types.ts:657](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L657)
+Defined in: [packages/auth/src/types.ts:711](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L711)
 
 Custom token extraction.
 Default: extracts Bearer token from Authorization header.
@@ -50,7 +50,7 @@ interceptor throws a `TypeError` naming the option otherwise.
 
 > `readonly` **mapSession**: (`session`) => [`AuthContext`](AuthContext.md) \| `Promise`\<[`AuthContext`](AuthContext.md)\>
 
-Defined in: [packages/auth/src/types.ts:650](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L650)
+Defined in: [packages/auth/src/types.ts:704](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L704)
 
 Map raw session data to AuthContext.
 
@@ -78,7 +78,7 @@ Normalized auth context
 
 > `readonly` `optional` **propagatedClaims?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:675](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L675)
+Defined in: [packages/auth/src/types.ts:729](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L729)
 
 Filter which claims are propagated in headers.
 When set, only listed claim keys are included in x-auth-claims header.
@@ -90,7 +90,7 @@ When not set, all claims are propagated.
 
 > `readonly` `optional` **propagateHeaders?**: `boolean`
 
-Defined in: [packages/auth/src/types.ts:669](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L669)
+Defined in: [packages/auth/src/types.ts:723](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L723)
 
 Propagate auth context as headers for downstream services.
 An identity containing NUL, CR or LF is rejected with `Unauthenticated` (and never cached) while this is on. Text above U+00FF is written as `utf-8''` plus percent-encoded UTF-8 (with `x-auth-encoding: percent-utf8`) and read back by the receiver. An identity that does not fit its header (subject over 512 characters, type over 128, name over 256, serialized roles, scopes or claims over 8192) is rejected too, never cut or left out.
@@ -101,7 +101,7 @@ An identity containing NUL, CR or LF is rejected with `Unauthenticated` (and nev
 
 > `readonly` `optional` **skipMethods?**: `string`[]
 
-Defined in: [packages/auth/src/types.ts:664](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L664)
+Defined in: [packages/auth/src/types.ts:718](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L718)
 
 Methods to skip authentication for. The catch-all `"*"` is refused (creation throws).
 
@@ -111,7 +111,7 @@ Methods to skip authentication for. The catch-all `"*"` is refused (creation thr
 
 > `readonly` **verifySession**: (`token`, `headers`) => `unknown`
 
-Defined in: [packages/auth/src/types.ts:639](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L639)
+Defined in: [packages/auth/src/types.ts:693](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/types.ts#L693)
 
 Verify session token and return raw session data.
 Must throw on invalid/expired sessions.

@@ -87,6 +87,12 @@ Re-exports [EventBusOptions](types/interfaces/EventBusOptions.md)
 
 ***
 
+### EventBusStopSummary
+
+Re-exports [EventBusStopSummary](types/interfaces/EventBusStopSummary.md)
+
+***
+
 ### EventContext
 
 Re-exports [EventContext](types/interfaces/EventContext.md)

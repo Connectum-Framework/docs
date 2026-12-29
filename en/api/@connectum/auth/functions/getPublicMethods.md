@@ -4,7 +4,7 @@
 
 > **getPublicMethods**(`services`): `string`[]
 
-Defined in: [packages/auth/src/proto/reader.ts:206](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/reader.ts#L206)
+Defined in: [packages/auth/src/proto/reader.ts:229](https://github.com/Connectum-Framework/connectum/blob/main/packages/auth/src/proto/reader.ts#L229)
 
 Get the list of public method patterns from a set of service descriptors.
 

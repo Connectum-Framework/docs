@@ -2,7 +2,7 @@
 
 # Interface: BidiStreamHandle\<Req, Res\>
 
-Defined in: [packages/core/src/context.ts:110](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L110)
+Defined in: [packages/core/src/context.ts:111](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L111)
 
 Push handle for a bidi-streaming catalog call: `send()` requests while
 iterating `responses`; `close()` ends only the request (send) half — the
@@ -24,7 +24,7 @@ response half keeps yielding until the server completes.
 
 > `readonly` **responses**: [`AsyncIterable`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#the_async_iterator_and_async_iterable_protocols)\<`Res`\>
 
-Defined in: [packages/core/src/context.ts:131](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L131)
+Defined in: [packages/core/src/context.ts:132](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L132)
 
 The server's response messages, in order.
 
@@ -41,7 +41,7 @@ place, and fan the messages out yourself if several consumers need them.
 
 > **close**(): `void`
 
-Defined in: [packages/core/src/context.ts:120](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L120)
+Defined in: [packages/core/src/context.ts:121](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L121)
 
 End the request (send) half; the response half is unaffected. Calling it again has no effect.
 
@@ -55,7 +55,7 @@ End the request (send) half; the response half is unaffected. Calling it again h
 
 > **send**(`request`): `void`
 
-Defined in: [packages/core/src/context.ts:118](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L118)
+Defined in: [packages/core/src/context.ts:119](https://github.com/Connectum-Framework/connectum/blob/main/packages/core/src/context.ts#L119)
 
 Enqueue one request message.
 

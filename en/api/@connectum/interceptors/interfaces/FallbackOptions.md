@@ -2,7 +2,7 @@
 
 # Interface: FallbackOptions\<T\>
 
-Defined in: [types.ts:298](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L298)
+Defined in: [types.ts:300](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L300)
 
 Fallback interceptor options
 
@@ -18,7 +18,7 @@ Fallback interceptor options
 
 > **handler**: (`error`) => `T` \| `Promise`\<`T`\>
 
-Defined in: [types.ts:315](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L315)
+Defined in: [types.ts:317](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L317)
 
 Fallback function to call on error.
 
@@ -51,7 +51,7 @@ oneof is its bare value, and a `Struct` is a plain JSON object.
 
 > `optional` **skipStreaming?**: `boolean`
 
-Defined in: [types.ts:325](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L325)
+Defined in: [types.ts:327](https://github.com/Connectum-Framework/connectum/blob/main/packages/interceptors/src/types.ts#L327)
 
 Skip fallback for streaming calls. If false, the fallback covers a streaming
 call whose opening fails, and the `handler`'s message becomes the call's only

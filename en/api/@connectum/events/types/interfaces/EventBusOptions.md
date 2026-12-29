@@ -2,7 +2,7 @@
 
 # Interface: EventBusOptions
 
-Defined in: [packages/events/src/types.ts:414](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L414)
+Defined in: [packages/events/src/types.ts:424](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L424)
 
 EventBus configuration options for createEventBus()
 
@@ -12,7 +12,7 @@ EventBus configuration options for createEventBus()
 
 > **adapter**: [`EventAdapter`](EventAdapter.md)
 
-Defined in: [packages/events/src/types.ts:416](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L416)
+Defined in: [packages/events/src/types.ts:426](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L426)
 
 Adapter instance (e.g., NatsAdapter, KafkaAdapter, MemoryAdapter)
 
@@ -22,7 +22,7 @@ Adapter instance (e.g., NatsAdapter, KafkaAdapter, MemoryAdapter)
 
 > `optional` **drainAbortGrace?**: `number`
 
-Defined in: [packages/events/src/types.ts:495](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L495)
+Defined in: [packages/events/src/types.ts:504](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L504)
 
 Maximum time in milliseconds `stop()` keeps waiting for handlers that are still running
 AFTER `drainTimeout` expired and they were force-aborted. A handler that ignores the abort
@@ -32,10 +32,9 @@ is told (`abandoned`). The abandoned handler's later acknowledgement may fail (t
 adapter contract does not say); whether its message is delivered again is up to the
 broker and to whether the handler had already acknowledged it.
 
-Total shutdown budget of the bus: `drainTimeout` + `drainAbortGrace` (the handler phase;
-the publish drain runs concurrently with it), plus whatever the transport phase of
-`createServer`'s `shutdown.timeout` took before. Compare the sum with the kill grace period
-of your orchestrator.
+Only the handler wait is limited by `drainTimeout` + `drainAbortGrace`.
+Publishing, closing subscriptions and disconnecting may extend shutdown.
+The server's transport timeout does not limit those operations.
 
 Default: `undefined` — the wait after the abort has no limit, as before: a handler that
 never returns holds `stop()` forever. There is no default number because the time handlers
@@ -49,7 +48,7 @@ Must be a finite, non-negative number; anything else (negative, `NaN`, `Infinity
 
 > `optional` **drainPublishTimeout?**: `number`
 
-Defined in: [packages/events/src/types.ts:530](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L530)
+Defined in: [packages/events/src/types.ts:545](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L545)
 
 Opt-in symmetric publish drain during `stop()`: maximum time in
 milliseconds to wait for in-flight `publish()` promises (started BEFORE
@@ -82,7 +81,7 @@ in-flight publishes race the adapter disconnect exactly as before.
 
 > `optional` **drainTimeout?**: `number`
 
-Defined in: [packages/events/src/types.ts:474](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L474)
+Defined in: [packages/events/src/types.ts:484](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L484)
 
 Maximum time in milliseconds to wait for in-flight event handlers
 to complete during shutdown. After this timeout, remaining handlers
@@ -100,7 +99,7 @@ negative number, `Infinity`, a larger number or a non-number makes `createEventB
 
 > `optional` **group?**: `string`
 
-Defined in: [packages/events/src/types.ts:440](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L440)
+Defined in: [packages/events/src/types.ts:450](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L450)
 
 Consumer group name, passed to every subscription of this bus.
 
@@ -116,7 +115,7 @@ events published during the downtime are not delivered. Set an explicit
 
 > `optional` **handlerTimeout?**: `number`
 
-Defined in: [packages/events/src/types.ts:462](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L462)
+Defined in: [packages/events/src/types.ts:472](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L472)
 
 Per-event handler timeout in milliseconds.
 
@@ -134,7 +133,7 @@ fractional, `Infinity`, a non-number) makes `createEventBus` throw a `RangeError
 
 > `optional` **middleware?**: [`MiddlewareConfig`](MiddlewareConfig.md)
 
-Defined in: [packages/events/src/types.ts:442](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L442)
+Defined in: [packages/events/src/types.ts:452](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L452)
 
 Middleware configuration
 
@@ -144,7 +143,7 @@ Middleware configuration
 
 > `optional` **observer?**: [`EventBusObserver`](../type-aliases/EventBusObserver.md)
 
-Defined in: [packages/events/src/types.ts:503](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L503)
+Defined in: [packages/events/src/types.ts:512](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L512)
 
 Receives what the shutdown could not finish and a failed dead-letter publish, see
 [EventBusObserverEvent](../type-aliases/EventBusObserverEvent.md). Called synchronously by the code that reports (`stop()`, or
@@ -154,11 +153,33 @@ change what happens to the event.
 
 ***
 
+### onStopped?
+
+> `optional` **onStopped?**: (`summary`) => `void` \| `Promise`\<`void`\>
+
+Defined in: [packages/events/src/types.ts:518](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L518)
+
+Called once per successful shutdown after disconnect, including when work was abandoned.
+Concurrent stops share one report. A no-op stop or failed disconnect produces none.
+Return promptly. Errors are ignored and returned promises are not awaited.
+
+#### Parameters
+
+##### summary
+
+[`EventBusStopSummary`](EventBusStopSummary.md)
+
+#### Returns
+
+`void` \| `Promise`\<`void`\>
+
+***
+
 ### publishes?
 
 > `optional` **publishes?**: [`DescService`](https://protobufes.com/reference/reflection/descriptors/#types)[]
 
-Defined in: [packages/events/src/types.ts:430](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L430)
+Defined in: [packages/events/src/types.ts:440](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L440)
 
 Event service descriptors this bus publishes to (publish-only, no subscription).
 
@@ -176,7 +197,7 @@ hand-maintaining raw topic strings. Subscribers still register via `routes`.
 
 > `optional` **routes?**: [`EventRoute`](../type-aliases/EventRoute.md)[]
 
-Defined in: [packages/events/src/types.ts:418](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L418)
+Defined in: [packages/events/src/types.ts:428](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L428)
 
 Event routes to register
 
@@ -186,7 +207,7 @@ Event routes to register
 
 > `optional` **signal?**: `AbortSignal`
 
-Defined in: [packages/events/src/types.ts:450](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L450)
+Defined in: [packages/events/src/types.ts:460](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L460)
 
 Abort signal for graceful shutdown.
 
@@ -200,7 +221,7 @@ Automatically set when used with `createServer({ eventBus })`.
 
 > `optional` **strictTopics?**: `boolean`
 
-Defined in: [packages/events/src/types.ts:544](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L544)
+Defined in: [packages/events/src/types.ts:559](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L559)
 
 Reject a `publish()` whose topic cannot be resolved instead of silently
 falling back to the message `typeName`.

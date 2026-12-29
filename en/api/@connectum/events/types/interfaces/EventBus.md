@@ -2,7 +2,7 @@
 
 # Interface: EventBus
 
-Defined in: [packages/events/src/types.ts:550](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L550)
+Defined in: [packages/events/src/types.ts:565](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L565)
 
 EventBus interface -- manages adapter, routes, and middleware
 
@@ -12,7 +12,7 @@ EventBus interface -- manages adapter, routes, and middleware
 
 > **publish**\<`Desc`\>(`schema`, `data`, `options?`): `Promise`\<`void`\>
 
-Defined in: [packages/events/src/types.ts:567](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L567)
+Defined in: [packages/events/src/types.ts:582](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L582)
 
 Publish a typed event. `data` is `MessageInitShape` of the schema: a plain object
 (nested messages and oneofs included) or an already built message.
@@ -47,7 +47,7 @@ Publish a typed event. `data` is `MessageInitShape` of the schema: a plain objec
 
 > **start**(`options?`): `Promise`\<`void`\>
 
-Defined in: [packages/events/src/types.ts:560](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L560)
+Defined in: [packages/events/src/types.ts:575](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L575)
 
 Start the event bus: connect adapter, set up subscriptions.
 
@@ -75,7 +75,7 @@ shutdown or per-event timeout will abort in-flight processing.
 
 > **stop**(): `Promise`\<`void`\>
 
-Defined in: [packages/events/src/types.ts:562](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L562)
+Defined in: [packages/events/src/types.ts:577](https://github.com/Connectum-Framework/connectum/blob/main/packages/events/src/types.ts#L577)
 
 Stop the event bus: drain subscriptions, disconnect adapter
 

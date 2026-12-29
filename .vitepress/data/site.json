@@ -9,6 +9,17 @@
     ],
     "redirects": [
         {
+            "from": "/en/api/@connectum/auth/type-aliases/InternalTrustSource",
+            "to": "/en/api/@connectum/auth/interfaces/InternalTrustSource",
+            "fragments": {
+                "type-alias-internaltrustsource": "/en/api/@connectum/auth/interfaces/InternalTrustSource",
+                "parameters": "/en/api/@connectum/auth/interfaces/InternalTrustSource#parameters",
+                "req": "/en/api/@connectum/auth/interfaces/InternalTrustSource#req",
+                "header": "/en/api/@connectum/auth/interfaces/InternalTrustSource#header",
+                "returns": "/en/api/@connectum/auth/interfaces/InternalTrustSource#returns"
+            }
+        },
+        {
             "from": "/en/guide/production/architecture-details",
             "to": "/en/guide/production/architecture",
             "fragments": {
