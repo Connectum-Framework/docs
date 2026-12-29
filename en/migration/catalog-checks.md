@@ -6,14 +6,14 @@ docType: migration
 
 # Service Catalog Checks
 
-> Applies to `@connectum/core` 1.3.0.
+> Applies to `@connectum/core` 1.3.0 and the [timeout ceiling added in 1.4.0](#timeout-ceiling-in-140).
 
 ## Does this apply to you?
 
 You need to act only if one of these is true:
 
 - code matches `Code.Unavailable` on a `ctx.call` or `ctx.stream` to a service that is **not mounted locally on a server that has no `remoteResolver`**;
-- you pass `timeoutMs` of `0`, a negative number, `NaN` or `Infinity` in `CallOptions`;
+- you pass `timeoutMs` of `0`, a negative number, `NaN` or `Infinity` in `CallOptions`, or, when you move to 1.4.0, a value above 2147483647;
 - `propagateHeaders` holds a name that is not a valid HTTP header name, or is not an array;
 - `enabledServices` holds a type name that is not in `services` (for example a typo read from an environment variable);
 - your `catalog` is a hand-built map whose key differs from its descriptor's `typeName`;
@@ -38,10 +38,22 @@ Valid configurations behave as before.
 | `endpoint: ""` | The resolver saw `{ typeName, endpoint: "" }` or `{ typeName }` depending on call order | Always `{ typeName }` |
 | `server.hasService()` on a lazy service | Ran the factory and froze `addService()` | A lookup; nothing runs |
 
+## Timeout ceiling in 1.4.0 {#timeout-ceiling-in-140}
+
+::: info Requires @connectum/core 1.4.0
+Validation runs before the inbound deadline is applied. With 1000 ms remaining,
+`timeoutMs: 2147483648` fails with `Code.InvalidArgument`. A valid override of
+2000 ms gives the call 1000 ms at most.
+:::
+
+From 1.4.0, `CallOptions.timeoutMs` above 2147483647 (the longest delay a Node.js timer holds) is refused for `ctx.call`, `ctx.stream`, and `createCatalogClient().call` and `.stream`. In 1.3.0 the value was accepted: `ctx.call` cut it to the inbound deadline, and `createCatalogClient` passed it to the transport. There the call did not get the deadline it asked for: with connect-es before 2.3.2 the Node.js timer fired almost at once ([Node.js treats a delay above 2147483647 as 1](https://nodejs.org/api/timers.html#settimeoutcallback-delay-args)), and connect-es 2.3.2 drops such a deadline, so the call ran with no timeout. Now the call fails with `Code.InvalidArgument` and the callee does not run. The message is `CallOptions.timeoutMs must be a finite number of milliseconds greater than 0 and at most 2147483647 (the longest Node.js timer delay), got <value>.`
+
+2147483647 and every smaller positive value are accepted as before. Pass a value up to 2147483647, or omit `timeoutMs` to inherit the inbound deadline.
+
 ## Required changes
 
 - **Match the code that fits the cause.** For a missing `remoteResolver` handle `Code.FailedPrecondition` (or better, configure the resolver or mount the service). Keep `Code.Unavailable` for a configured resolver that returns `null`.
-- **Drop non-positive timeouts.** Omit `timeoutMs` to inherit the deadline, or pass a positive finite number to shorten it.
+- **Drop out-of-range timeouts.** Omit `timeoutMs` to inherit the deadline, or pass a positive finite number, at most 2147483647 from 1.4.0, to shorten it.
 - **Fix the names.** Correct the header names, `enabledServices` entries and catalog keys the errors point at.
 - **Make factories synchronous.** A `defineLazyService` factory returns the handlers object; do asynchronous setup before `createServer()`.
 
