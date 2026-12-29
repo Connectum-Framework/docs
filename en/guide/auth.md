@@ -31,6 +31,7 @@ Start with [JWTs](/en/guide/auth/jwt), a
 | Clients send bearer JWTs directly | [JWT authentication](/en/guide/auth/jwt) |
 | A trusted gateway verifies credentials first | [Gateway authentication](/en/guide/auth/gateway) |
 | A web application resolves a session | [Session authentication](/en/guide/auth/session) |
+| You read roles and scopes from Keycloak, Auth0, ZITADEL, Entra ID, Okta, Cognito, Envoy, Istio or Kong | [Identity providers and gateways](/en/guide/auth/identity-recipes) |
 | Internal services attach outgoing identity | [Client interceptors](/en/guide/auth/client-interceptors) |
 | RPCs require a trusted service identity instead of an end-user token | [Internal method setup](/en/guide/auth/proto-authz#internal-methods) |
 | Handlers need the authenticated identity | [Auth context](/en/guide/auth/context) |
