@@ -112,8 +112,10 @@ imports from listed services, so `proto sync` leaves independent files out.
 Malformed sets, duplicate file names within a set, missing imports and import
 cycles fail when constructing the protocol. If a file conflicts with a mounted
 application schema, startup fails. Rebuild the set from the deployed revision.
-Matching definitions can add source information. The server keeps its built-in
-`google/protobuf/descriptor.proto` when the set also contains that file.
+Matching definitions can add source information. If the set includes a complete
+`google/protobuf/descriptor.proto` compatible with the copy built into Protobuf-ES,
+Reflection serves the complete file with its comments and reserved ranges.
+An incompatible definition prevents startup.
 
 ## How It Works
 
