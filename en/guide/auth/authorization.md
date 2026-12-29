@@ -56,7 +56,7 @@ The catch-all `'*'` is **not accepted in `skipMethods`**. `createAuthInterceptor
 
 ## Programmatic Callback
 
-When no rule matches, the interceptor calls the optional `authorize` callback with the auth context and an object containing only `{ service, method }`.
+When no rule matches, the interceptor calls the optional `authorize` callback with the auth context and an object containing only `{ service, method }`. To check access to an object named in the request message, use [resource authorization with the proto interceptor](/en/guide/auth/resource-authorization).
 
 ```typescript
 const authz = createAuthzInterceptor({
