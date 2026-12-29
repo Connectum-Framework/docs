@@ -510,6 +510,99 @@ exists because `createServer()` leaves `allowHTTP1` on by default, which on plai
 server HTTP/1.1-only, while this command speaks gRPC over HTTP/2: set `allowHTTP1: false` on the
 server (the scaffolded projects do).
 
+## `connectum contract describe` {#connectum-contract-describe}
+
+::: info Requires @connectum/cli 1.4.0
+Use a build of the CLI that includes `contract describe`. The examples below
+assume its `connectum` executable is on your `PATH`.
+:::
+
+To see which access rules a method inherits, run this from the sample project
+created by `connectum init`. The CLI finds `buf.yaml` in the current directory
+and runs `buf build` in memory. Put `buf` on your `PATH` for project inputs.
+
+```bash
+connectum contract describe
+connectum contract describe --project . --service greeter.v1.GreeterService
+```
+
+Choose at most one source. Omit `--service` to see every service in that source.
+
+| Source | What the CLI reads |
+|---|---|
+| `--project DIR` | A Buf project in another directory |
+| `--descriptor FILE` | A binary `FileDescriptorSet` with all imports |
+| `--from ADDRESS` | Services advertised by a running HTTP/2 server through gRPC reflection |
+
+Save a descriptor set from the release checkout for repeatable inspections.
+With the sample server running in another terminal, inspect its live contract too.
+
+```bash
+buf build --as-file-descriptor-set -o release.binpb
+connectum contract describe --descriptor release.binpb
+connectum contract describe --from localhost:5000 --service greeter.v1.GreeterService
+```
+
+With `--from`, both contract commands accept the same addresses and per-request
+`--timeout` in milliseconds as [proto sync](#connectum-proto-sync). The default
+is `10000`. Reflection reports what that endpoint advertises at the time of the request.
+
+Each method line shows its streaming kind and declared idempotency level.
+`idempotency=none` means the contract omits the option. Read the origin beside
+each authorization field separately. For example, a method can set its own
+roles and scopes while inheriting `policy=deny (service)`. An explicit
+`requires` with empty role and scope lists differs from an absent requirement.
+Resource rules show the action, the request field holding the ID and either
+a fixed type or a type field with allowed values.
+
+The topic shows what the event router would use if the application registered
+the method as a handler. An explicit topic comes from the event option.
+An absent or empty topic defaults to the input message's full name.
+
+The text is for people and its format can change. The command exits with
+`0` on success and `1` on failure. An unknown `--service` lists the available
+names. For a descriptor error, rebuild the file with imports included.
+
+## `connectum contract check-deployment` {#connectum-contract-check-deployment}
+
+::: warning Draft command
+This command has no assigned release. The examples require a development
+build that includes `contract check-deployment`.
+:::
+
+To check one instance after a rollout, supply its address with `--from` and
+the fully qualified service name with `--service`. Use a direct address when
+possible. A load balancer can route reflection requests to different replicas.
+
+Run from the release checkout. The first command builds the current Buf
+project in memory. The second selects the same directory explicitly.
+Replace `.` with the project path to run from another directory.
+
+```bash
+connectum contract check-deployment --from localhost:5000 --service greeter.v1.GreeterService
+connectum contract check-deployment --from localhost:5000 --service greeter.v1.GreeterService --project .
+```
+
+In CI, use the [descriptor saved from the release checkout](#connectum-contract-describe)
+as the independent reference. Supplying both `--project` and `--descriptor` is an error.
+
+```bash
+connectum contract check-deployment --from localhost:5000 --service greeter.v1.GreeterService --descriptor release.binpb
+```
+
+| Exit code | Meaning | Next step |
+|---|---|---|
+| `0` | The advertised service matches the reference on the checked facts. | Continue with application tests. |
+| `1` | The service is missing or the CLI found a difference. | Inspect the reported RPC and compare the expected and observed values. |
+| `2` | The check is inconclusive. | Check arguments, the reference and its imports, reflection availability and the timeout. |
+
+The comparison covers missing and extra RPCs, streaming kinds, request and
+response type names, and resolved authorization including resource rules.
+It ignores RPC order and unrelated services. Matching type names can still
+hide field changes. Use `buf breaking` for schema compatibility. The command
+calls reflection only. Test authorization enforcement and business effects
+separately against the application.
+
 ## Adding a service by hand
 
 The one-shot commands are conveniences — the underlying loop is small:
